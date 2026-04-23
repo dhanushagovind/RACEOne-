@@ -1,0 +1,127 @@
+// This is your Prisma schema file for SQLite
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  username      String   @unique
+  password_hash String
+  role          String   @default("STUDENT")
+  batch_id      Int?
+  created_at    DateTime @default(now())
+  
+  // Relations
+  audit_logs    AuditLog[]
+  capstone_submission CapstoneSubmission?
+  batch         Batch?   @relation(fields: [batch_id], references: [id], onDelete: SetNull)
+  
+  @@index([batch_id])
+  @@map("users")
+}
+
+model Batch {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  created_at  DateTime @default(now())
+  
+  // Relations
+  students    Student[]
+  coupons     Coupon[]
+  users       User[]
+  
+  @@map("batches")
+}
+
+model Student {
+  id         Int      @id @default(autoincrement())
+  batch_id   Int
+  name       String
+  email      String?
+  phone      String?
+  paid_fees  Float    @default(0)
+  balance_fees Float  @default(0)
+  created_at DateTime @default(now())
+  
+  // Relations
+  batch      Batch    @relation(fields: [batch_id], references: [id], onDelete: Cascade)
+  coupons    Coupon[]
+  
+  @@unique([batch_id, name])
+  @@map("students")
+}
+
+model Coupon {
+  id            Int          @id @default(autoincrement())
+  batch_id      Int
+  student_id    Int
+  course_name   String
+  coupon_code   String
+  expiry_date   DateTime
+  status        String       @default("UNUSED")
+  distributed_at DateTime?
+  used_at       DateTime?
+  notes         String?
+  created_at    DateTime     @default(now())
+  
+  // Relations
+  batch         Batch        @relation(fields: [batch_id], references: [id], onDelete: Cascade)
+  student       Student      @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  
+  @@unique([batch_id, coupon_code])
+  @@index([batch_id])
+  @@index([student_id])
+  @@index([status])
+  @@index([expiry_date])
+  @@map("coupons")
+}
+
+model AuditLog {
+  id           Int      @id @default(autoincrement())
+  user_id      Int?
+  action       String
+  entity_type  String
+  entity_id    Int?
+  metadata_json String?
+  created_at   DateTime @default(now())
+  
+  // Relations
+  user         User?    @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  
+  @@index([user_id])
+  @@index([created_at])
+  @@map("audit_logs")
+}
+
+model CapstoneSubmission {
+  id                 Int      @id @default(autoincrement())
+  user_id            Int      @unique
+  project_type       String
+  race_project_domain String?
+  sponsor_name       String?
+  sponsor_contact    String?
+  sponsor_reference  String?
+  title              String
+  abstract           String
+  tags_json          String?
+  keywords_json      String?
+  document_path      String?
+  document_name      String?
+  document_size      Int?
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+
+  // Relations
+  user               User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([created_at])
+  @@map("capstone_submissions")
+}
