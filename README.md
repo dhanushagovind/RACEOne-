@@ -1,236 +1,168 @@
-# RACE Redeem
+# RACE CAPS
 
-A secure coupon management system for managing student batches and course coupons. Built with Next.js, TypeScript, Tailwind CSS, Prisma, and SQLite.
+Capstone control platform for Admin and Student workflows.
 
-## Features
+Built with Next.js 14, TypeScript, Tailwind CSS, Prisma, and SQLite.
 
-- **Batch Management**: Create, edit, and delete student batches
-- **CSV Import**: Bulk import coupons with automatic student creation
-- **Coupon Tracking**: Track coupon status (unused, distributed, used, expired)
-- **Student Management**: View students and their coupons
-- **Audit Logging**: Track all actions for accountability
-- **Role-based Access**: Admin and Student roles with different permissions
-- **Security**: Session-based auth, CSRF protection, rate limiting
-- **Optional Encryption**: AES-GCM encryption for coupon codes at rest
+## What This Project Includes
+
+- Student login + Admin login
+- CAPSTONE flow tracking (CAPSTONE 1 -> CAPSTONE 2 -> Publication locks)
+- CAPSTONE 1 submission workflow with review status
+- Admin review decisions with comments
+- Milestone tracking
+- Explore page with curated RACE projects
+- Infinite scroll + skeleton loading in Explore
+- RIA chat UI workspace (`/dashboard/ria`)
 
 ## Tech Stack
 
-- **Framework**: Next.js 14 (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Database**: SQLite (local file)
-- **ORM**: Prisma
-- **Auth**: JWT sessions with httpOnly cookies
-- **Validation**: Zod
+- Next.js 14 (App Router)
+- TypeScript
+- Tailwind CSS
+- Prisma ORM
+- SQLite
+- Zod validation
+- React Markdown (`react-markdown`, `remark-gfm`) for RIA response rendering
 
 ## Prerequisites
 
-- Node.js 18+ 
-- npm or yarn
+- Node.js 18+
+- npm
 
-## Installation
+## Local Setup
 
-1. **Clone or download the project**:
-   ```bash
-   cd batch-coupon-manager
-   ```
+1. Clone and enter project:
 
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+```bash
+git clone https://github.com/junioralive/race-caps.git
+cd race-caps
+```
 
-3. **Set up environment variables**:
-   ```bash
-   cp .env.example .env
-   ```
-   
-   Edit `.env` and configure:
-   - `DATABASE_URL`: Path to SQLite file (default: `file:./data/database.sqlite`)
-   - `SESSION_SECRET`: Strong random string (generate with `openssl rand -base64 32`)
-   - `ENCRYPTION_KEY`: Optional, for coupon encryption (generate with `openssl rand -base64 32`)
+2. Install dependencies:
 
-4. **Create data directory**:
-   ```bash
-   mkdir -p data
-   ```
+```bash
+npm install
+```
 
-5. **Run database migrations**:
-   ```bash
-   npx prisma migrate dev --name init
-   ```
+3. Configure environment:
 
-6. **Generate Prisma client**:
-   ```bash
-   npx prisma generate
-   ```
+```bash
+cp .env.example .env
+```
 
-7. **Seed the database** (creates default admin and student users):
-   ```bash
-   npm run db:seed
-   ```
+4. Ensure SQLite directory exists:
 
-## Running the Application
+```bash
+mkdir -p prisma/data
+```
 
-### Development Mode
+5. Generate Prisma client:
+
+```bash
+npm run db:generate
+```
+
+6. Apply database migrations:
+
+```bash
+npx prisma migrate deploy
+```
+
+7. Seed default data (admin, student, sample batch, curated projects):
+
+```bash
+npm run db:seed
+```
+
+8. Start development server:
 
 ```bash
 npm run dev
 ```
 
-The app will be available at `http://localhost:3000`
+App runs at: `http://localhost:3000`
 
-### Production Build
+## Default Login Credentials
+
+- Admin
+  - Username: `admin`
+  - Password: `admin123`
+- Student
+  - Username: `student1`
+  - Password: `student123`
+
+Change passwords after first login.
+
+## Build and Run
+
+Production build:
 
 ```bash
 npm run build
-npm start
+npm run start
 ```
 
-## Default Credentials
+## Useful Commands
 
-- **Username**: `admin`
-- **Password**: `admin123`
-- **Student Username**: `student1`
-- **Student Password**: `student123`
+```bash
+# Start dev
+npm run dev
 
-**Important**: Change the default password after first login!
+# Build
+npm run build
 
-## CSV Import Format
+# Prisma generate
+npm run db:generate
 
-The CSV file should have these columns:
+# Prisma migrate (development workflow)
+npm run db:migrate
 
-```csv
-name,course_name,coupon,expiry_date,paid_fees,balance_fees
-John Doe,Mathematics,COUPON123,2024-12-31,15000,5000
-Jane Smith,Physics,COUPON456,2024-12-31,12000,8000
+# Prisma push (schema sync without migration files)
+npm run db:push
+
+# Seed DB
+npm run db:seed
+
+# Open Prisma Studio
+npm run db:studio
 ```
-
-**Column descriptions**:
-- `name`: Student name (required)
-- `course_name`: Course name (required)
-- `coupon`: Coupon code (required, unique per batch)
-- `expiry_date`: Expiry date in YYYY-MM-DD format (required)
-- `paid_fees`: Paid fees amount (required column, numeric, defaults to 0 when blank)
-- `balance_fees`: Balance fees amount (required column, numeric, defaults to 0 when blank)
-
-**Supported date formats**:
-- YYYY-MM-DD (preferred)
-- DD/MM/YYYY
-- MM/DD/YYYY
-- DD-MM-YYYY
-- YYYY/MM/DD
-
-## Security Features
-
-1. **Authentication**: Session-based with JWT tokens
-2. **Password Hashing**: bcrypt with 12 rounds
-3. **CSRF Protection**: Token-based for all mutations
-4. **Rate Limiting**: Login attempts limited to 5 per 15 minutes
-5. **Secure Cookies**: httpOnly, secure in production, sameSite=lax
-6. **Input Validation**: Zod schemas for all API routes
-7. **Audit Logging**: All actions logged with user info
-8. **Optional Encryption**: AES-GCM for coupon codes at rest
-
-## Role Permissions
-
-### Admin
-- Full access to all features
-- Can delete batches
-- Can undo coupon actions
-- Can manage other users (future feature)
-
-### Student
-- Can view batches, students, coupons
-- Can create/edit batches
-- Can import CSV
-- Can distribute and mark coupons as used
-- **Cannot** delete batches
-- **Cannot** undo used coupons
-
-## Database Schema
-
-### Tables
-
-- **users**: Admin/student accounts
-- **batches**: Student batches
-- **students**: Students within batches
-- **coupons**: Coupon codes with status tracking
-- **audit_logs**: Action logging
-
-### Enum: CouponStatus
-- `UNUSED`: Not yet distributed
-- `DISTRIBUTED`: Given to student
-- `USED`: Student has used the coupon
-- `EXPIRED`: Past expiry date
-
-## API Routes
-
-### Auth
-- `POST /api/auth/login` - Login
-- `POST /api/auth/logout` - Logout
-
-### Batches
-- `GET /api/batches` - List batches
-- `POST /api/batches` - Create batch
-- `GET /api/batches/[id]` - Get batch details
-- `PUT /api/batches/[id]` - Update batch
-- `DELETE /api/batches/[id]` - Delete batch
-
-### Students
-- `GET /api/students` - List students
-- `GET /api/students/[id]` - Get student details
-
-### Coupons
-- `GET /api/coupons` - List coupons with filters
-- `POST /api/coupons/[id]/actions` - Perform action (distribute/use/undo)
-- `POST /api/coupons/[id]/email` - Send coupon to student email (SMTP)
-- `POST /api/coupons/bulk-actions` - Bulk actions
-
-### Import/Export
-- `POST /api/import/csv` - Import coupons from CSV
-- `GET /api/export/coupons` - Export coupons to CSV
-
-### Dashboard
-- `GET /api/dashboard/stats` - Get dashboard statistics
 
 ## Environment Variables
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `DATABASE_URL` | SQLite database file path | `file:./data/database.sqlite` |
-| `SESSION_SECRET` | JWT signing secret | Required |
-| `ENCRYPT_COUPONS` | Enable coupon encryption | `false` |
-| `ENCRYPTION_KEY` | AES-256 key (base64) | Optional |
-| `NODE_ENV` | Environment mode | `development` |
-| `RATE_LIMIT_MAX_ATTEMPTS` | Max login attempts | `5` |
-| `RATE_LIMIT_WINDOW_MINUTES` | Rate limit window | `15` |
-| `SMTP_HOST` | SMTP host for outbound email | Optional |
-| `SMTP_PORT` | SMTP port | `587` |
-| `SMTP_SECURE` | Use SMTPS (true/false) | `false` |
-| `SMTP_USER` | SMTP username | Optional |
-| `SMTP_PASS` | SMTP password/app password | Optional |
-| `SMTP_FROM` | Sender email address | Optional |
+Main variables used:
 
-## Troubleshooting
+- `DATABASE_URL` (SQLite path, e.g. `file:./prisma/data/database.sqlite`)
+- `SESSION_SECRET` (required)
+- `NODE_ENV` (`development` or `production`)
 
-### Database locked error
-- Ensure the `data` directory exists and is writable
-- Check that no other process is using the SQLite file
+Optional email + crypto variables may exist in `.env.example` based on legacy modules.
 
-### Session not persisting
-- Check that `SESSION_SECRET` is set in `.env`
-- Ensure cookies are not blocked by browser
+## Project Structure (High Level)
 
-### CSV import fails
-- Verify CSV has correct headers: `name,course_name,coupon,expiry_date,paid_fees,balance_fees`
-- Check date formats are supported
-- Ensure no duplicate coupon codes in the same batch
+```text
+src/app/
+  login/
+  dashboard/
+    explore/
+    reviews/
+    ria/
+  api/
+    auth/
+    capstone1/
+    admin/capstone1/
+    admin/explore/
+prisma/
+  schema.prisma
+  migrations/
+  seed.ts
+```
+
+## Notes
+
+- Current build is clean and successful with current ESLint config.
+- `/api/explore/projects` is explicitly dynamic because it reads auth cookies/session.
 
 ## License
 
-MIT License - Feel free to use and modify as needed.
-
-## Support
-
-For issues or questions, please check the code comments or create an issue in the repository.
+MIT
