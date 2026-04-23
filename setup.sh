@@ -4,7 +4,6 @@
 
 echo "RACE Redeem Setup"
 echo "-----------------------------------------"
-
 # Check if Node.js is installed
 if ! command -v node &> /dev/null; then
     echo "ERROR: Node.js is not installed. Please install Node.js version 18 or higher."

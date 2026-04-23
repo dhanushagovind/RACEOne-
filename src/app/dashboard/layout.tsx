@@ -1,18 +1,20 @@
 'use client'
 
-import { ReactNode, useEffect, useState } from 'react'
+import { ReactNode, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
-  LayoutDashboard,
-  Users,
+  Bot,
+  ClipboardCheck,
+  Compass,
   GraduationCap,
+  LayoutDashboard,
   LogOut,
-  Settings,
   Menu,
-  ChevronDown,
+  Settings,
+  Users,
 } from 'lucide-react'
 import { useToast } from '@/components/ui/Toast'
 import type { UserRole } from '@/types'
@@ -23,25 +25,17 @@ interface DashboardLayoutProps {
 
 const baseNavigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { name: 'Explore', href: '/dashboard/explore', icon: Compass },
+  { name: 'RIA', href: '/dashboard/ria', icon: Bot },
 ]
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [currentUserRole, setCurrentUserRole] = useState<UserRole | null>(null)
   const [currentUsername, setCurrentUsername] = useState('User')
   const pathname = usePathname() ?? ''
   const router = useRouter()
   const { addToast } = useToast()
-  const navigation = [
-    ...baseNavigation,
-    ...(currentUserRole === 'ADMIN'
-      ? [
-          { name: 'Batches', href: '/dashboard/batches', icon: Users },
-          { name: 'Students', href: '/dashboard/students', icon: GraduationCap },
-        ]
-      : []),
-  ]
 
   useEffect(() => {
     const loadCurrentUser = async () => {
@@ -54,20 +48,33 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           setCurrentUsername(data.data.username || 'User')
         }
       } catch {
-        // Middleware protects authenticated routes already
+        // middleware protects routes already
       }
     }
 
     loadCurrentUser()
   }, [])
 
+  const navigation = useMemo(
+    () => [
+      ...baseNavigation,
+      ...(currentUserRole === 'ADMIN'
+        ? [
+            { name: 'Reviews', href: '/dashboard/reviews', icon: ClipboardCheck },
+            { name: 'Students', href: '/dashboard/students', icon: GraduationCap },
+            { name: 'Batches', href: '/dashboard/batches', icon: Users },
+            { name: 'Settings', href: '/dashboard/settings', icon: Settings },
+          ]
+        : []),
+    ],
+    [currentUserRole]
+  )
+
   const handleLogout = async () => {
     try {
       const response = await fetch('/api/auth/logout', { method: 'POST' })
       if (response.ok) {
         addToast('success', 'Logged out successfully')
-        setProfileMenuOpen(false)
-        setSidebarOpen(false)
         router.push('/login')
         router.refresh()
       }
@@ -77,126 +84,101 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#f6f8fc]">
       <button
         onClick={() => setSidebarOpen(true)}
-        className="lg:hidden fixed top-4 left-4 z-40 p-2 bg-white border border-gray-200 rounded-lg text-gray-700 hover:bg-gray-50"
+        className="lg:hidden fixed top-4 left-4 z-50 p-2.5 bg-white border border-slate-200 rounded-xl text-slate-700"
         aria-label="Open menu"
       >
-        <Menu className="w-6 h-6" />
+        <Menu className="w-5 h-5" />
       </button>
 
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={() => {
-            setSidebarOpen(false)
-            setProfileMenuOpen(false)
-          }}
+          className="fixed inset-0 bg-slate-900/30 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
         className={cn(
-          'fixed top-0 left-0 z-50 h-full w-64 bg-white border-r border-gray-200 transition-transform duration-300 lg:translate-x-0',
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          'fixed left-0 top-0 z-50 h-full w-[290px] border-r border-slate-100 bg-white/95 backdrop-blur transition-transform duration-300',
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
       >
-        <div className="flex items-center gap-3 px-6 py-4">
-          <Image
-            src="/logo-icon.png"
-            alt="RACE CAPS"
-            width={40}
-            height={40}
-            className="w-10 h-10"
-            priority
-          />
-          <div>
-            <h1 className="font-bold text-gray-900">RACE CAPS</h1>
-            <p className="text-xs text-gray-500">Capstone Tracker</p>
+        <div className="h-full flex flex-col">
+          <div className="px-7 pt-8 pb-5">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-transparent flex items-center justify-center">
+                <Image src="/logo-icon.png" alt="RACE CAPS" width={42} height={42} className="w-[42px] h-[42px]" />
+              </div>
+              <div>
+                <p className="text-[22px] font-bold text-slate-900 tracking-tight">RACE CAPS</p>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <nav className="p-4 space-y-1">
-          {navigation.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
-            const Icon = item.icon
 
-            return (
-              <Link
-                key={item.name}
-                href={item.href}
-                onClick={() => {
-                  setSidebarOpen(false)
-                  setProfileMenuOpen(false)
-                }}
-                className={cn(
-                  'flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-orange-50 text-orange-600'
-                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                )}
-              >
-                <Icon className="w-5 h-5" />
-                {item.name}
-              </Link>
-            )
-          })}
-        </nav>
-
-        <div className="absolute bottom-0 left-0 right-0 p-4">
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setProfileMenuOpen((v) => !v)}
-              className="flex items-center justify-between gap-3 px-3 py-2 w-full rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-            >
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
-                  <span className="font-medium text-orange-600">
-                    {currentUsername.charAt(0).toUpperCase() || 'U'}
-                  </span>
-                </div>
-                <span>{currentUsername}</span>
-              </div>
-              <ChevronDown
-                className={cn(
-                  'w-4 h-4 text-gray-500 transition-transform',
-                  profileMenuOpen && 'rotate-180'
-                )}
-              />
-            </button>
-
-            {profileMenuOpen && (
-              <div className="absolute bottom-12 left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
-                {currentUserRole === 'ADMIN' && (
+          <div className="px-5">
+            <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Workspace</p>
+            <nav className="mt-3 space-y-1.5">
+              {navigation.map((item, index) => {
+                const isDashboardRoot = item.href === '/dashboard'
+                const isActive = isDashboardRoot
+                  ? pathname === '/dashboard'
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`)
+                const Icon = item.icon
+                return (
                   <Link
-                    href="/dashboard/settings"
-                    onClick={() => {
-                      setProfileMenuOpen(false)
-                      setSidebarOpen(false)
-                    }}
-                    className="flex items-center gap-3 px-4 py-3 w-full text-left text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                    key={item.name}
+                    href={item.href}
+                    onClick={() => setSidebarOpen(false)}
+                    style={{ animationDelay: `${index * 45}ms` }}
+                    className={cn(
+                      'animate-enter flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200',
+                      isActive
+                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-amber-200'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    )}
                   >
-                    <Settings className="w-5 h-5" />
-                    Settings
+                    <Icon className="w-4 h-4" />
+                    {item.name}
                   </Link>
-                )}
-                <button
-                  onClick={handleLogout}
-                  className="flex items-center gap-3 px-4 py-3 w-full text-left text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-red-600 transition-colors"
-                >
-                  <LogOut className="w-5 h-5" />
-                  Logout
-                </button>
+                )
+              })}
+            </nav>
+          </div>
+
+          <div className="mt-auto px-6 pb-6 pt-4">
+            <div className="border-t border-slate-100 mx-2 mb-4" />
+            <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-full bg-white border border-orange-300 flex items-center justify-center text-sm font-semibold text-slate-900">
+                  {currentUsername.charAt(0).toUpperCase() || 'U'}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-800 truncate">{currentUsername}</p>
+                  <p className="text-xs text-slate-500">
+                    {currentUserRole === 'ADMIN' ? 'Administrator' : 'Student'}
+                  </p>
+                </div>
               </div>
-            )}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-white"
+                title="Logout"
+                aria-label="Logout"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       </aside>
 
-      <div className="lg:ml-64">
-        <main className="p-4 lg:px-8 lg:py-4">{children}</main>
+      <div className="lg:ml-[290px] min-h-screen">
+        <main className="px-4 pt-16 pb-6 lg:px-10 lg:pt-8 lg:pb-8">{children}</main>
       </div>
     </div>
   )

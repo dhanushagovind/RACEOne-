@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { CURATED_RACE_PROJECTS, RACE_DOMAINS } from '../src/lib/curated-projects'
 
 const prisma = new PrismaClient()
 
@@ -56,6 +57,35 @@ async function main() {
   console.log('   Admin   -> username: admin, password: admin123')
   console.log('   Student -> username: student1, password: student123')
   console.log('⚠️  IMPORTANT: Change default passwords after first login!')
+
+  for (const domain of RACE_DOMAINS) {
+    for (const project of CURATED_RACE_PROJECTS[domain]) {
+      await prisma.curatedRaceProject.upsert({
+        where: {
+          domain_title: {
+            domain,
+            title: project.title,
+          },
+        },
+        update: {
+          abstract: project.abstract,
+          tags_json: JSON.stringify(project.tags),
+          keywords_json: JSON.stringify(project.keywords),
+          is_active: true,
+        },
+        create: {
+          domain,
+          title: project.title,
+          abstract: project.abstract,
+          tags_json: JSON.stringify(project.tags),
+          keywords_json: JSON.stringify(project.keywords),
+          is_active: true,
+        },
+      })
+    }
+  }
+
+  console.log('✅ Curated explore projects ensured')
   
   // Create a sample batch for testing
   // Create audit log entry

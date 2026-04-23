@@ -3,6 +3,14 @@ const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: ['bcryptjs'],
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'files.reva.ac.in',
+      },
+    ],
+  },
   // Ensure API routes work properly
   async headers() {
     return [

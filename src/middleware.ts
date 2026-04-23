@@ -44,11 +44,12 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/dashboard', request.url))
   }
 
-  // Students should always work from CAPSTONE 1 dashboard for now.
+  // Students should stay in CAPSTONE flow, but allow Explore discovery page.
+  const studentAllowedRoutes = ['/dashboard', '/dashboard/explore', '/dashboard/ria']
   if (
     session.role !== 'ADMIN' &&
-    pathname.startsWith('/dashboard/') &&
-    pathname !== '/dashboard'
+    pathname.startsWith('/dashboard') &&
+    !studentAllowedRoutes.some((route) => pathname === route || pathname.startsWith(`${route}/`))
   ) {
     return NextResponse.redirect(new URL('/dashboard', request.url))
   }

@@ -61,7 +61,7 @@ export function Modal({ isOpen, onClose, title, children, footer, size = 'md', s
         )}
       >
         {/* Header */}
-        <div className={cn('flex items-center justify-between px-6 py-4', showHeaderBorder && 'border-b border-gray-200')}>
+        <div className="flex items-center justify-between px-6 py-4">
           <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
           <button
             onClick={onClose}
@@ -70,6 +70,7 @@ export function Modal({ isOpen, onClose, title, children, footer, size = 'md', s
             <X className="w-5 h-5" />
           </button>
         </div>
+        {showHeaderBorder && <div className="mx-6 border-b border-gray-200" />}
 
         {/* Content */}
         <div className="px-6 py-4 max-h-[70vh] overflow-y-auto">

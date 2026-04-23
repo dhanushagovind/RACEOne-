@@ -21,6 +21,8 @@ model User {
   // Relations
   audit_logs    AuditLog[]
   capstone_submission CapstoneSubmission?
+  capstone_review_comments CapstoneReviewComment[]
+  reviewed_capstone_submissions CapstoneSubmission[] @relation("CapstoneSubmissionReviewer")
   batch         Batch?   @relation(fields: [batch_id], references: [id], onDelete: SetNull)
   
   @@index([batch_id])
@@ -106,6 +108,10 @@ model CapstoneSubmission {
   user_id            Int      @unique
   project_type       String
   race_project_domain String?
+  milestones_json    String?
+  review_status      String   @default("PENDING")
+  reviewed_at        DateTime?
+  reviewed_by_user_id Int?
   sponsor_name       String?
   sponsor_contact    String?
   sponsor_reference  String?
@@ -121,7 +127,44 @@ model CapstoneSubmission {
 
   // Relations
   user               User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  reviewer           User?    @relation("CapstoneSubmissionReviewer", fields: [reviewed_by_user_id], references: [id], onDelete: SetNull)
+  review_comments    CapstoneReviewComment[]
 
   @@index([created_at])
+  @@index([review_status])
   @@map("capstone_submissions")
+}
+
+model CapstoneReviewComment {
+  id            Int      @id @default(autoincrement())
+  submission_id Int
+  admin_user_id Int
+  decision      String
+  comment       String
+  created_at    DateTime @default(now())
+
+  submission    CapstoneSubmission @relation(fields: [submission_id], references: [id], onDelete: Cascade)
+  admin_user    User               @relation(fields: [admin_user_id], references: [id], onDelete: Cascade)
+
+  @@index([submission_id])
+  @@index([admin_user_id])
+  @@index([created_at])
+  @@map("capstone_review_comments")
+}
+
+model CuratedRaceProject {
+  id           Int      @id @default(autoincrement())
+  domain       String
+  title        String
+  abstract     String
+  tags_json    String?
+  keywords_json String?
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  @@unique([domain, title])
+  @@index([domain])
+  @@index([is_active])
+  @@map("curated_race_projects")
 }
