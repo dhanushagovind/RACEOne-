@@ -132,7 +132,11 @@ export default function BatchesPage() {
             {
               key: 'name',
               header: 'Batch Name',
-              render: (row: BatchRow) => <span className="font-medium text-gray-900">{row.name}</span>,
+              render: (row: BatchRow) => (
+                <a href={`/dashboard/batch/${row.name}`} className="font-bold text-blue-600 hover:text-blue-800 hover:underline">
+                  {row.name}
+                </a>
+              ),
             },
             {
               key: 'description',

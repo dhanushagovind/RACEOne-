@@ -337,7 +337,7 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
                   <div className={`rounded-xl border p-4 ${proposalDone ? 'border-emerald-200 bg-emerald-50' : submission?.reviewStatus === 'CHANGES_REQUESTED' ? 'border-amber-200 bg-amber-50' : 'border-blue-200 bg-blue-50'}`}>
                     <p className="text-sm font-bold text-slate-800">Status: {submission?.reviewStatus ? submission.reviewStatus.replace('_', ' ') : 'NOT STARTED'}</p>
                     {submission?.reviewStatus === 'CHANGES_REQUESTED' && adminComments.length > 0 && (
-                       <p className="text-xs text-slate-600 mt-2">Admin says: "{adminComments[0].comment}"</p>
+                       <p className="text-xs text-slate-600 mt-2">Admin says: {`"${adminComments[0].comment}"`}</p>
                     )}
                   </div>
 
@@ -611,7 +611,7 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
                   <div className="bg-pink-50 border border-pink-200 rounded-xl p-6">
                     <h3 className="text-xl font-bold text-slate-900 mb-4">Viva Scheduled!</h3>
                     <p className="text-sm font-bold text-slate-600 uppercase mb-1">Date & Time</p>
-                    <p className="text-lg font-bold text-pink-600 mb-4">{new Date(submission?.viva?.scheduledAt!).toLocaleString()}</p>
+                    <p className="text-lg font-bold text-pink-600 mb-4">{new Date(submission?.viva?.scheduledAt || '').toLocaleString()}</p>
                     {submission?.viva?.notes && (
                       <>
                         <p className="text-xs font-bold text-slate-500 uppercase mb-1">Notes from Admin</p>

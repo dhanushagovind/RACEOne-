@@ -21,6 +21,7 @@ type ReviewStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED'
 
 type SubmissionRow = {
   id: number
+  capstoneLevel: number
   title: string
   abstract: string
   projectType: string
@@ -62,21 +63,19 @@ type SubmissionRow = {
   } | null
 }
 
-type PipelineGroup = 'ALL' | 'PROPOSAL' | 'MENTOR' | 'CAPSTONE2' | 'VIVA' | 'COMPLETED'
+type PipelineGroup = 'ALL' | 'PROPOSAL' | 'MENTOR' | 'VIVA' | 'COMPLETED'
 
 const TAB_CONFIG: { key: PipelineGroup; label: string; icon: React.ReactNode }[] = [
   { key: 'ALL', label: 'All', icon: <Users className="w-3.5 h-3.5" /> },
   { key: 'PROPOSAL', label: '1. Proposal', icon: <FileText className="w-3.5 h-3.5" /> },
   { key: 'MENTOR', label: '2. Mentor', icon: <Users className="w-3.5 h-3.5" /> },
-  { key: 'CAPSTONE2', label: '3. Capstone 2', icon: <FileUp className="w-3.5 h-3.5" /> },
-  { key: 'VIVA', label: '4. Viva', icon: <Clock className="w-3.5 h-3.5" /> },
+  { key: 'VIVA', label: '3. Viva', icon: <Clock className="w-3.5 h-3.5" /> },
   { key: 'COMPLETED', label: 'Completed', icon: <GraduationCap className="w-3.5 h-3.5" /> },
 ]
 
 function getPipelineGroup(row: SubmissionRow): PipelineGroup {
   if (row.pipeline.capstone1 !== 'APPROVED') return 'PROPOSAL';
   if (!row.mentor.name) return 'MENTOR';
-  if (row.capstone2Status !== 'APPROVED') return 'CAPSTONE2';
   if (!row.viva.scheduledAt) return 'VIVA';
   return 'COMPLETED';
 }
@@ -106,6 +105,7 @@ export default function ReviewsPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [rows, setRows] = useState<SubmissionRow[]>([])
   const [activeTab, setActiveTab] = useState<PipelineGroup>('ALL')
+  const [projectFilter, setProjectFilter] = useState<'ALL' | 'CAP1' | 'CAP2' | 'PUB'>('ALL')
 
   const fetchRows = async () => {
     setIsLoading(true)
@@ -129,18 +129,28 @@ export default function ReviewsPage() {
   }, [search])
 
   const counts = useMemo(() => {
-    const c: Record<string, number> = { ALL: rows.length, PROPOSAL: 0, MENTOR: 0, CAPSTONE2: 0, VIVA: 0, COMPLETED: 0 }
+    const c: Record<string, number> = { ALL: 0, PROPOSAL: 0, MENTOR: 0, VIVA: 0, COMPLETED: 0 }
     rows.forEach((r) => {
+      if (projectFilter === 'CAP1' && r.capstoneLevel !== 1) return;
+      if (projectFilter === 'CAP2' && r.capstoneLevel !== 2) return;
+      // Publications might be level 3 or just handled differently later.
+
+      c['ALL'] += 1;
       const group = getPipelineGroup(r);
       c[group] = (c[group] || 0) + 1;
     })
     return c
-  }, [rows])
+  }, [rows, projectFilter])
 
-  const filtered = useMemo(
-    () => (activeTab === 'ALL' ? rows : rows.filter((r) => getPipelineGroup(r) === activeTab)),
-    [rows, activeTab]
-  )
+  const filtered = useMemo(() => {
+    return rows.filter((r) => {
+      if (projectFilter === 'CAP1' && r.capstoneLevel !== 1) return false;
+      if (projectFilter === 'CAP2' && r.capstoneLevel !== 2) return false;
+      
+      if (activeTab === 'ALL') return true;
+      return getPipelineGroup(r) === activeTab;
+    })
+  }, [rows, activeTab, projectFilter])
 
   return (
     <div className="space-y-6">
@@ -163,13 +173,26 @@ export default function ReviewsPage() {
       </div>
 
       {/* Toolbar */}
-      <div className="flex items-center gap-3 flex-wrap">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <SearchInput
           value={search}
           onChange={setSearch}
           placeholder="Search student or project title…"
           className="max-w-sm"
         />
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-semibold text-gray-500">Project:</span>
+          <select 
+            className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm bg-white text-gray-700 outline-none focus:ring-2 focus:ring-orange-500"
+            value={projectFilter}
+            onChange={(e) => setProjectFilter(e.target.value as any)}
+          >
+            <option value="ALL">All Projects</option>
+            <option value="CAP1">Capstone 1</option>
+            <option value="CAP2">Capstone 2</option>
+            <option value="PUB">Publications</option>
+          </select>
+        </div>
       </div>
 
       {/* Filter tabs */}
@@ -234,7 +257,6 @@ export default function ReviewsPage() {
                 <div className={`h-1 w-full ${
                   group === 'PROPOSAL' ? 'bg-amber-400' :
                   group === 'MENTOR' ? 'bg-blue-400' :
-                  group === 'CAPSTONE2' ? 'bg-purple-400' :
                   group === 'VIVA' ? 'bg-indigo-400' :
                   'bg-emerald-500'
                 }`} />
@@ -247,7 +269,7 @@ export default function ReviewsPage() {
                         {row.user.username.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <Link href={`/dashboard/reviews/student/${row.user.id}`} className="text-sm font-bold text-blue-600 hover:text-blue-800 hover:underline leading-tight block mb-0.5">
+                        <Link href={`/dashboard/students/${row.user.id}`} className="text-sm font-bold text-blue-600 hover:text-blue-800 hover:underline leading-tight block mb-0.5">
                           {row.user.username}
                         </Link>
                         <p className="text-xs text-gray-400">{row.user.batchName || 'No batch'}</p>

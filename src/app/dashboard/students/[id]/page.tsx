@@ -1,380 +1,291 @@
-'use client'
-
-import { useEffect, useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Mail, Phone, Calendar, Ticket, GraduationCap } from 'lucide-react'
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card'
-import { Badge } from '@/components/ui/Badge'
-import { CouponCode } from '@/components/ui/CouponCode'
-import { DistributeCouponModal } from '@/components/ui/DistributeCouponModal'
-import { DataTable } from '@/components/ui/DataTable'
-import { useToast } from '@/components/ui/Toast'
-import { Student, Coupon } from '@/types'
-import { formatDate, isExpired } from '@/lib/utils'
-import { cn } from '@/lib/utils'
+import { ArrowLeft, CheckCircle2, Circle, Clock, Download, ExternalLink, GraduationCap, FileText } from 'lucide-react'
+import prisma from '@/lib/db'
 
-function formatFees(value: number | null | undefined) {
-  const amount = typeof value === 'number' ? value : 0
-  return `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount)}`
-}
+export const dynamic = 'force-dynamic'
 
-export default function StudentDetailPage() {
-  const params = useParams<{ id: string }>()
-  const router = useRouter()
-  const { addToast } = useToast()
-  const studentId = params?.id ? parseInt(params.id, 10) : NaN
+export default async function StudentProfileView({ params }: { params: { id: string } }) {
+  const userId = parseInt(params.id, 10)
+  if (isNaN(userId)) return notFound()
 
-  const [student, setStudent] = useState<Student | null>(null)
-  const [coupons, setCoupons] = useState<Coupon[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [distributedCoupon, setDistributedCoupon] = useState<{ id: number; coupon_code: string } | null>(null)
-  const [sendingEmail, setSendingEmail] = useState(false)
-
-  useEffect(() => {
-    if (Number.isFinite(studentId)) {
-      fetchStudent()
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      capstone_projects: {
+        orderBy: { capstone_level: 'asc' },
+        include: {
+          review_comments: { orderBy: { created_at: 'desc' } }
+        }
+      },
+      publication: true,
+      batch: true
     }
-  }, [studentId])
+  })
 
-  const fetchStudent = async () => {
-    try {
-      const response = await fetch(`/api/students/${studentId}`)
-      const data = await response.json()
+  if (!user) return notFound()
 
-      if (data.success) {
-        setStudent(data.data)
-        setCoupons(data.data.coupons)
-      }
-    } catch (error) {
-      addToast('error', 'Failed to fetch student')
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const handleCouponAction = async (couponId: number, action: 'distribute' | 'use' | 'undo') => {
-    try {
-      const response = await fetch(`/api/coupons/${couponId}/actions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action }),
-      })
-
-      const data = await response.json()
-
-      if (data.success) {
-        addToast('success', data.message)
-        fetchStudent()
-      } else {
-        addToast('error', data.error)
-      }
-    } catch (error) {
-      addToast('error', 'Action failed')
-    }
-  }
-
-  const handleDistribute = async (coupon: Coupon) => {
-    try {
-      const response = await fetch(`/api/coupons/${coupon.id}/actions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'distribute' }),
-      })
-
-      const data = await response.json()
-
-      if (data.success) {
-        addToast('success', data.message)
-        setDistributedCoupon({ id: coupon.id, coupon_code: coupon.coupon_code })
-        fetchStudent()
-      } else {
-        addToast('error', data.error)
-      }
-    } catch {
-      addToast('error', 'Action failed')
-    }
-  }
-
-  const handleSendCouponEmail = async () => {
-    if (!distributedCoupon) return
-
-    setSendingEmail(true)
-    try {
-      const response = await fetch(`/api/coupons/${distributedCoupon.id}/email`, {
-        method: 'POST',
-      })
-      const data = await response.json()
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.error || 'Failed to send email')
-      }
-
-      addToast('success', 'Coupon email sent successfully')
-      setDistributedCoupon(null)
-    } catch (error) {
-      addToast('error', error instanceof Error ? error.message : 'Failed to send email')
-    } finally {
-      setSendingEmail(false)
-    }
-  }
-
-  const couponColumns = [
-    {
-      key: 'course_name',
-      header: 'Course',
-      render: (coupon: Coupon) => (
-        <span className="text-gray-700">{coupon.course_name}</span>
-      ),
-    },
-    {
-      key: 'coupon_code',
-      header: 'Coupon Code',
-      render: (coupon: Coupon) => (
-        <CouponCode code={coupon.coupon_code} />
-      ),
-    },
-    {
-      key: 'expiry_date',
-      header: 'Expiry Date',
-      render: (coupon: Coupon) => (
-        <span className={cn(
-          'text-sm',
-          isExpired(coupon.expiry_date) && coupon.status !== 'USED' && 'text-red-600 font-medium'
-        )}>
-          {formatDate(coupon.expiry_date)}
-        </span>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      render: (coupon: Coupon) => <Badge status={coupon.status} />,
-    },
-    {
-      key: 'actions',
-      header: '',
-      align: 'right' as const,
-      render: (coupon: Coupon) => (
-        <div className="flex items-center justify-end gap-2">
-          {coupon.status === 'UNUSED' && !isExpired(coupon.expiry_date) && (
-            <button
-              onClick={() => handleDistribute(coupon)}
-              className="px-3 py-1 text-xs font-medium text-yellow-700 bg-yellow-100 hover:bg-yellow-200 rounded-lg transition-colors"
-            >
-              Distribute
-            </button>
-          )}
-          {coupon.status === 'DISTRIBUTED' && (
-            <button
-              onClick={() => handleCouponAction(coupon.id, 'use')}
-              className="px-3 py-1 text-xs font-medium text-green-700 bg-green-100 hover:bg-green-200 rounded-lg transition-colors"
-            >
-              Mark Used
-            </button>
-          )}
-          {(coupon.status === 'DISTRIBUTED' || coupon.status === 'USED') && (
-            <button
-              onClick={() => handleCouponAction(coupon.id, 'undo')}
-              className="px-3 py-1 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
-            >
-              Undo
-            </button>
-          )}
-        </div>
-      ),
-    },
-  ]
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500" />
-      </div>
-    )
-  }
-
-  if (!student) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-gray-500">Student not found</p>
-      </div>
-    )
-  }
-
-  const handleBack = () => {
-    if (typeof window !== 'undefined' && window.history.length > 1) {
-      router.back()
-      return
-    }
-    router.push('/dashboard/students')
-  }
-
-  // Calculate coupon stats
-  const couponStats = {
-    unused: coupons.filter((c) => c.status === 'UNUSED').length,
-    distributed: coupons.filter((c) => c.status === 'DISTRIBUTED').length,
-    used: coupons.filter((c) => c.status === 'USED').length,
-    expired: coupons.filter((c) => c.status === 'EXPIRED' || (isExpired(c.expiry_date) && c.status !== 'USED')).length,
-  }
+  const cap1 = user.capstone_projects.find(p => p.capstone_level === 1)
+  const cap2 = user.capstone_projects.find(p => p.capstone_level === 2)
+  const pub = user.publication
 
   return (
-    <div className="space-y-6">
-      {/* Page header */}
-      <div className="flex items-center gap-4">
-        <button
-          type="button"
-          onClick={handleBack}
-          className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">{student.name}</h1>
+    <div className="space-y-8 max-w-6xl mx-auto">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Link href="/dashboard/students" className="p-2 hover:bg-slate-100 rounded-lg text-slate-500 transition">
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-3">
+              {user.username}
+              <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-sm font-medium text-slate-600">
+                {user.role}
+              </span>
+            </h1>
+            <p className="text-sm font-medium text-slate-500 mt-1">
+              Batch: {user.batch?.name || 'Unassigned'}
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* Info cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <Card>
-          <CardContent className="p-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Capstone 1 */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div className="p-5 border-b border-slate-100 bg-orange-50/30 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                <GraduationCap className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center">
+                <span className="font-black text-lg">1</span>
               </div>
               <div>
-                <p className="text-sm text-gray-500">Batch</p>
-                <Link
-                  href={`/dashboard/batches/${student.batch_id}`}
-                  className="font-medium text-orange-600 hover:text-orange-700"
-                >
-                  {(student as any).batch?.name}
-                </Link>
+                <h2 className="font-bold text-slate-900">Capstone 1</h2>
+                <p className="text-xs font-bold text-orange-600">{cap1?.project_type || 'Not Started'}</p>
               </div>
             </div>
-          </CardContent>
-        </Card>
+            {cap1?.viva_scheduled_at && <CheckCircle2 className="w-6 h-6 text-emerald-500" />}
+          </div>
+          
+          <div className="p-5 space-y-6 flex-1">
+            {!cap1 ? (
+              <div className="text-center py-10 text-slate-400 font-medium">No Capstone 1 submission yet.</div>
+            ) : (
+              <>
+                <div>
+                  <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Proposal Details</h3>
+                  <p className="font-bold text-slate-900 text-lg leading-tight mb-2">{cap1.title}</p>
+                  <p className="text-sm text-slate-600 line-clamp-3">{cap1.abstract}</p>
+                  <div className="flex items-center gap-2 mt-3">
+                    <span className={`px-2 py-1 rounded text-[10px] font-bold ${cap1.review_status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
+                      Proposal: {cap1.review_status}
+                    </span>
+                    {cap1.document_path && (
+                      <Link href={`/api/downloads?path=${cap1.document_path}`} className="flex items-center gap-1 text-[10px] font-bold bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                        <Download className="w-3 h-3" /> PDF
+                      </Link>
+                    )}
+                  </div>
+                </div>
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                <Mail className="w-5 h-5 text-green-600" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Email</p>
-                <p className="font-medium text-gray-900">{student.email || '-'}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+                <div>
+                  <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Mentor Assignment</h3>
+                  {cap1.mentor_name ? (
+                    <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                      <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center">
+                        {cap1.mentor_name.charAt(0)}
+                      </div>
+                      <div>
+                        <p className="font-bold text-slate-900 text-sm">{cap1.mentor_name}</p>
+                        <p className="text-[10px] text-slate-500 font-bold">{cap1.mentor_team}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-slate-400 italic">Not assigned yet.</p>
+                  )}
+                </div>
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                <Phone className="w-5 h-5 text-purple-600" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Phone</p>
-                <p className="font-medium text-gray-900">{student.phone || '-'}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+                <div>
+                  <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Report & Links</h3>
+                  <div className="flex flex-col gap-2">
+                    <span className={`self-start px-2 py-1 rounded text-[10px] font-bold ${cap1.report_status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
+                      Report: {cap1.report_status}
+                    </span>
+                    {cap1.report_github_link && (
+                      <a href={cap1.report_github_link} target="_blank" rel="noreferrer" className="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1">
+                        <ExternalLink className="w-3 h-3" /> GitHub Repository
+                      </a>
+                    )}
+                    {cap1.report_live_link && (
+                      <a href={cap1.report_live_link} target="_blank" rel="noreferrer" className="text-xs font-bold text-purple-600 hover:underline flex items-center gap-1">
+                        <ExternalLink className="w-3 h-3" /> Live Project
+                      </a>
+                    )}
+                  </div>
+                </div>
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                <Calendar className="w-5 h-5 text-orange-600" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Added</p>
-                <p className="font-medium text-gray-900">{formatDate(student.created_at)}</p>
-              </div>
+                <div>
+                  <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Viva</h3>
+                  {cap1.viva_scheduled_at ? (
+                    <div className="bg-pink-50 p-3 rounded-xl border border-pink-100">
+                      <p className="text-sm font-bold text-pink-700">{new Date(cap1.viva_scheduled_at).toLocaleString()}</p>
+                      {cap1.viva_notes && <p className="text-xs text-slate-700 mt-1">{cap1.viva_notes}</p>}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-slate-400 italic">Not scheduled yet.</p>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+          {cap1 && (
+            <div className="p-4 bg-slate-50 border-t border-slate-100">
+              <Link href={`/dashboard/reviews/${cap1.id}`} className="w-full block text-center py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+                Manage Capstone 1
+              </Link>
             </div>
-          </CardContent>
-        </Card>
+          )}
+        </div>
 
-        <Card>
-          <CardContent className="p-4">
+        {/* Capstone 2 */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div className="p-5 border-b border-slate-100 bg-blue-50/30 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                <Ticket className="w-5 h-5 text-green-600" />
+              <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                <span className="font-black text-lg">2</span>
               </div>
               <div>
-                <p className="text-sm text-gray-500">Paid Fees</p>
-                <p className="font-medium text-gray-900">{formatFees(student.paid_fees)}</p>
+                <h2 className="font-bold text-slate-900">Capstone 2</h2>
+                <p className="text-xs font-bold text-blue-600">{cap2?.project_type || 'Not Started'}</p>
               </div>
             </div>
-          </CardContent>
-        </Card>
+            {cap2?.viva_scheduled_at && <CheckCircle2 className="w-6 h-6 text-emerald-500" />}
+          </div>
+          
+          <div className="p-5 space-y-6 flex-1">
+            {!cap2 ? (
+              <div className="text-center py-10 text-slate-400 font-medium">No Capstone 2 submission yet.</div>
+            ) : (
+              <>
+                <div>
+                  <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Proposal Details</h3>
+                  <p className="font-bold text-slate-900 text-lg leading-tight mb-2">{cap2.title}</p>
+                  <p className="text-sm text-slate-600 line-clamp-3">{cap2.abstract}</p>
+                  <div className="flex items-center gap-2 mt-3">
+                    <span className={`px-2 py-1 rounded text-[10px] font-bold ${cap2.review_status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
+                      Proposal: {cap2.review_status}
+                    </span>
+                    {cap2.document_path && (
+                      <Link href={`/api/downloads?path=${cap2.document_path}`} className="flex items-center gap-1 text-[10px] font-bold bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                        <Download className="w-3 h-3" /> PDF
+                      </Link>
+                    )}
+                  </div>
+                </div>
 
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                <Ticket className="w-5 h-5 text-red-600" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Balance Fees</p>
-                <p className="font-medium text-gray-900">{formatFees(student.balance_fees)}</p>
-              </div>
+                <div>
+                  <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Mentor Assignment</h3>
+                  {cap2.mentor_name ? (
+                    <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                      <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center">
+                        {cap2.mentor_name.charAt(0)}
+                      </div>
+                      <div>
+                        <p className="font-bold text-slate-900 text-sm">{cap2.mentor_name}</p>
+                        <p className="text-[10px] text-slate-500 font-bold">{cap2.mentor_team}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-slate-400 italic">Not assigned yet.</p>
+                  )}
+                </div>
+
+                <div>
+                  <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Report & Links</h3>
+                  <div className="flex flex-col gap-2">
+                    <span className={`self-start px-2 py-1 rounded text-[10px] font-bold ${cap2.report_status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
+                      Report: {cap2.report_status}
+                    </span>
+                    {cap2.report_github_link && (
+                      <a href={cap2.report_github_link} target="_blank" rel="noreferrer" className="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1">
+                        <ExternalLink className="w-3 h-3" /> GitHub Repository
+                      </a>
+                    )}
+                    {cap2.report_live_link && (
+                      <a href={cap2.report_live_link} target="_blank" rel="noreferrer" className="text-xs font-bold text-purple-600 hover:underline flex items-center gap-1">
+                        <ExternalLink className="w-3 h-3" /> Live Project
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Viva</h3>
+                  {cap2.viva_scheduled_at ? (
+                    <div className="bg-pink-50 p-3 rounded-xl border border-pink-100">
+                      <p className="text-sm font-bold text-pink-700">{new Date(cap2.viva_scheduled_at).toLocaleString()}</p>
+                      {cap2.viva_notes && <p className="text-xs text-slate-700 mt-1">{cap2.viva_notes}</p>}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-slate-400 italic">Not scheduled yet.</p>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+          {cap2 && (
+            <div className="p-4 bg-slate-50 border-t border-slate-100">
+              <Link href={`/dashboard/reviews/${cap2.id}`} className="w-full block text-center py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+                Manage Capstone 2
+              </Link>
             </div>
-          </CardContent>
-        </Card>
+          )}
+        </div>
       </div>
 
-      {/* Coupon stats */}
-      <Card>
-        <CardHeader className="border-b-0 bg-white">
-          <CardTitle>Coupon Statistics</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="p-4 bg-blue-50 rounded-lg">
-              <p className="text-sm text-blue-600 font-medium">Unused</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{couponStats.unused}</p>
+      {/* Publication */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col md:flex-row">
+        <div className="p-5 md:w-1/3 border-b md:border-b-0 md:border-r border-slate-100 bg-purple-50/30">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center">
+              <GraduationCap className="w-5 h-5" />
             </div>
-            <div className="p-4 bg-yellow-50 rounded-lg">
-              <p className="text-sm text-yellow-600 font-medium">Distributed</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{couponStats.distributed}</p>
-            </div>
-            <div className="p-4 bg-green-50 rounded-lg">
-              <p className="text-sm text-green-600 font-medium">Used</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{couponStats.used}</p>
-            </div>
-            <div className="p-4 bg-red-50 rounded-lg">
-              <p className="text-sm text-red-600 font-medium">Expired</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{couponStats.expired}</p>
+            <div>
+              <h2 className="font-bold text-slate-900">Publication</h2>
+              <p className="text-xs font-bold text-purple-600">{pub?.status || 'Not Started'}</p>
             </div>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Coupons table */}
-      <Card>
-        <CardHeader className="border-b-0 bg-white">
-          <CardTitle>Coupons</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <DataTable
-            columns={couponColumns}
-            data={coupons}
-            keyExtractor={(coupon) => coupon.id}
-            emptyMessage="No coupons found for this student."
-          />
-        </CardContent>
-      </Card>
-
-      <DistributeCouponModal
-        isOpen={!!distributedCoupon}
-        couponCode={distributedCoupon?.coupon_code || ''}
-        onClose={() => setDistributedCoupon(null)}
-        onSendEmail={handleSendCouponEmail}
-        isSendingEmail={sendingEmail}
-      />
+          <p className="text-xs text-slate-500 leading-relaxed">
+            The student must choose either Capstone 1 or Capstone 2 to convert into a publishable research paper.
+          </p>
+        </div>
+        <div className="p-5 md:w-2/3 flex-1 flex flex-col justify-center">
+           {!pub ? (
+             <div className="text-center text-slate-400 font-medium">No publication details submitted yet.</div>
+           ) : (
+             <div className="space-y-4">
+               <div>
+                  <p className="text-xs font-bold text-slate-500 uppercase mb-1">Paper Title</p>
+                  <p className="font-bold text-slate-900">{pub.paper_title || 'Untitled'}</p>
+               </div>
+               <div className="grid grid-cols-2 gap-4">
+                 <div>
+                    <p className="text-xs font-bold text-slate-500 uppercase mb-1">Conference</p>
+                    <p className="font-bold text-slate-700 text-sm">{pub.conference_name || 'N/A'}</p>
+                 </div>
+                 <div>
+                    <p className="text-xs font-bold text-slate-500 uppercase mb-1">Link</p>
+                    {pub.paper_link ? (
+                      <a href={pub.paper_link} className="font-bold text-blue-600 text-sm hover:underline flex items-center gap-1"><ExternalLink className="w-3 h-3" /> View Paper</a>
+                    ) : (
+                      <p className="font-bold text-slate-400 text-sm">N/A</p>
+                    )}
+                 </div>
+               </div>
+             </div>
+           )}
+        </div>
+      </div>
     </div>
   )
 }

@@ -35,7 +35,7 @@ export default function NewBatchPage() {
 
       if (data.success) {
         addToast('success', 'Batch created successfully')
-        router.push('/dashboard/batches')
+        router.push('/dashboard/batch')
       } else {
         setErrors({ general: data.error })
         addToast('error', data.error || 'Failed to create batch')
@@ -53,7 +53,7 @@ export default function NewBatchPage() {
       {/* Page header */}
       <div className="flex items-center gap-4">
         <Link
-          href="/dashboard/batches"
+          href="/dashboard/batch"
           className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -97,7 +97,7 @@ export default function NewBatchPage() {
           </CardContent>
 
           <div className="px-6 py-4 border-t border-gray-200 bg-gray-50/50 rounded-b-xl flex items-center justify-end gap-3">
-            <Link href="/dashboard/batches">
+            <Link href="/dashboard/batch">
               <Button variant="secondary" type="button">
                 Cancel
               </Button>

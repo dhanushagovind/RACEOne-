@@ -26,24 +26,25 @@ export async function GET(
     }
 
     const id = parseInt(params.id)
-    if (isNaN(id)) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid batch ID' },
-        { status: 400 }
-      )
-    }
+    let batch;
 
-    const batch = await prisma.batch.findUnique({
-      where: { id },
-      include: {
-        _count: {
-          select: {
-            students: true,
-            coupons: true,
-          },
+    if (isNaN(id)) {
+      // Lookup by name
+      batch = await prisma.batch.findUnique({
+        where: { name: params.id },
+        include: {
+          _count: { select: { students: true, coupons: true } },
         },
-      },
-    })
+      })
+    } else {
+      // Lookup by ID
+      batch = await prisma.batch.findUnique({
+        where: { id },
+        include: {
+          _count: { select: { students: true, coupons: true } },
+        },
+      })
+    }
 
     if (!batch) {
       return NextResponse.json(
@@ -55,7 +56,7 @@ export async function GET(
     // Get coupon stats
     const couponStats = await prisma.coupon.groupBy({
       by: ['status'],
-      where: { batch_id: id },
+      where: { batch_id: batch.id },
       _count: { status: true },
     })
 
@@ -97,12 +98,7 @@ export async function PUT(
     const session = await requireAuth()
 
     const id = parseInt(params.id)
-    if (isNaN(id)) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid batch ID' },
-        { status: 400 }
-      )
-    }
+    let batchQuery = isNaN(id) ? { name: params.id } : { id }
 
     const body = await request.json()
 
@@ -119,7 +115,7 @@ export async function PUT(
 
     // Check if batch exists
     const existing = await prisma.batch.findUnique({
-      where: { id },
+      where: batchQuery as any,
     })
 
     if (!existing) {
@@ -145,7 +141,7 @@ export async function PUT(
 
     // Update batch
     const batch = await prisma.batch.update({
-      where: { id },
+      where: { id: existing.id },
       data: {
         name,
         description,
@@ -184,16 +180,11 @@ export async function DELETE(
     const session = await requireAdmin()
 
     const id = parseInt(params.id)
-    if (isNaN(id)) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid batch ID' },
-        { status: 400 }
-      )
-    }
+    let batchQuery = isNaN(id) ? { name: params.id } : { id }
 
     // Check if batch exists
     const existing = await prisma.batch.findUnique({
-      where: { id },
+      where: batchQuery as any,
     })
 
     if (!existing) {
@@ -205,11 +196,11 @@ export async function DELETE(
 
     // Delete batch (cascade will handle related records)
     await prisma.batch.delete({
-      where: { id },
+      where: { id: existing.id },
     })
 
     // Log the action
-    await logAction(session.id, 'DELETE', 'BATCH', id, { name: existing.name })
+    await logAction(session.id, 'DELETE', 'BATCH', existing.id, { name: existing.name })
 
     return NextResponse.json({
       success: true,

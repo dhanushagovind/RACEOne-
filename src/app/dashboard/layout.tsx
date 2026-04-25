@@ -9,7 +9,9 @@ import {
   LayoutDashboard,
   Settings,
   Bot,
-  TrendingUp,
+  ClipboardCheck,
+  Users,
+  Trophy,
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useToast } from '@/components/ui/Toast'
@@ -29,8 +31,10 @@ const PAGE_TITLES: Record<string, string> = {
   '/dashboard/explore': 'Explore',
   '/dashboard/reviews': 'Review',
   '/dashboard/students': 'Students',
-  '/dashboard/batches': 'Batches',
+  '/dashboard/batch': 'Batches',
   '/dashboard/ria': 'RIA',
+  '/dashboard/faq': 'FAQ & Guidelines',
+  '/dashboard/leaderboard': 'Leaderboard',
   '/dashboard/settings': 'Settings',
 }
 
@@ -162,16 +166,28 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               ],
       },
       { label: 'Explore', href: '/dashboard/explore', icon: Compass },
+      { label: 'Leaderboard', href: '/dashboard/leaderboard', icon: Trophy },
       ...(currentUserRole === 'ADMIN'
         ? [
             {
               label: 'Review',
               href: '/dashboard/reviews',
-              icon: TrendingUp,
+              icon: ClipboardCheck,
+            } as SidebarItem,
+            {
+              label: 'Students',
+              href: '/dashboard/students',
+              icon: Users,
+            } as SidebarItem,
+            {
+              label: 'Batches',
+              href: '/dashboard/batch',
+              icon: BookOpen,
             } as SidebarItem,
           ]
         : []),
       { label: 'RIA', href: '/dashboard/ria', icon: Bot },
+      { label: 'FAQ', href: '/dashboard/faq', icon: CircleHelp },
       { label: 'Settings', href: '/dashboard/settings', icon: Settings },
     ]
 
@@ -183,7 +199,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     if (direct) return direct
     if (pathname.startsWith('/dashboard/reviews/')) return 'Student Review'
     if (pathname.startsWith('/dashboard/students/')) return 'Student Profile'
-    if (pathname.startsWith('/dashboard/batches/')) return 'Batch Details'
+    if (pathname.startsWith('/dashboard/batch/')) return 'Batch Details'
+    if (pathname.startsWith('/dashboard/leaderboard')) return 'Leaderboard'
     return 'Dashboard'
   }, [pathname])
 

@@ -111,7 +111,11 @@ export default function StudentsPage() {
             {
               key: 'username',
               header: 'Username',
-              render: (row: StudentRow) => <span className="font-medium text-gray-900">{row.username}</span>,
+              render: (row: StudentRow) => (
+                <a href={`/dashboard/students/${row.id}`} className="font-bold text-blue-600 hover:text-blue-800 hover:underline">
+                  {row.username}
+                </a>
+              ),
             },
             {
               key: 'batch',

@@ -69,6 +69,7 @@ export async function GET(request: NextRequest) {
 
         return {
           id: submission.id,
+          capstoneLevel: submission.capstone_level,
           title: submission.title,
           abstract: submission.abstract,
           projectType: submission.project_type,

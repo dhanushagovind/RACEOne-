@@ -32,7 +32,7 @@ export default function BatchDetailPage() {
   const params = useParams<{ id: string }>()
   const router = useRouter()
   const { addToast } = useToast()
-  const batchId = params?.id ? parseInt(params.id, 10) : NaN
+  const batchIdentifier = params?.id || ''
 
   const [batch, setBatch] = useState<Batch | null>(null)
   const [students, setStudents] = useState<Student[]>([])
@@ -70,13 +70,13 @@ export default function BatchDetailPage() {
 
   const fetchBatch = async () => {
     try {
-      const response = await fetch(`/api/batches/${batchId}`)
+      const response = await fetch(`/api/batches/${batchIdentifier}`)
       const data = await response.json()
 
       if (data.success) {
         setBatch(data.data)
       } else {
-        router.push('/dashboard/batches')
+        router.push('/dashboard/batch')
       }
     } catch (error) {
       addToast('error', 'Failed to fetch batch')
@@ -85,8 +85,9 @@ export default function BatchDetailPage() {
 
   const fetchStudents = async () => {
     try {
+      if (!batch) return
       const params = new URLSearchParams()
-      params.set('batchId', String(batchId))
+      params.set('batchId', String(batch.id))
       if (studentSearch) params.set('search', studentSearch)
       params.set('page', String(studentPage))
       params.set('limit', String(limit))
@@ -106,8 +107,9 @@ export default function BatchDetailPage() {
 
   const fetchCoupons = async () => {
     try {
+      if (!batch) return
       const params = new URLSearchParams()
-      params.set('batchId', String(batchId))
+      params.set('batchId', String(batch.id))
       if (couponSearch) params.set('search', couponSearch)
       if (couponStatus) params.set('status', couponStatus)
       if (couponCourse) params.set('courseName', couponCourse)
@@ -129,25 +131,30 @@ export default function BatchDetailPage() {
   }
 
   useEffect(() => {
-    if (Number.isFinite(batchId)) {
+    if (batchIdentifier) {
       fetchBatch()
+    }
+  }, [batchIdentifier])
+
+  useEffect(() => {
+    if (batch) {
       fetchStudents()
       fetchCoupons()
       setIsLoading(false)
     }
-  }, [batchId])
+  }, [batch?.id])
 
   useEffect(() => {
-    if (Number.isFinite(batchId)) {
+    if (batch?.id) {
       fetchStudents()
     }
-  }, [studentSearch, studentPage])
+  }, [studentSearch, studentPage, batch?.id])
 
   useEffect(() => {
-    if (Number.isFinite(batchId)) {
+    if (batch?.id) {
       fetchCoupons()
     }
-  }, [couponSearch, couponStatus, couponCourse, couponPage])
+  }, [couponSearch, couponStatus, couponCourse, couponPage, batch?.id])
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -164,7 +171,7 @@ export default function BatchDetailPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            batchId,
+            batchId: batch?.id,
             content,
           }),
         })
@@ -292,15 +299,16 @@ export default function BatchDetailPage() {
   }
 
   const handleDelete = async () => {
+    if (!batch) return
     setIsDeleting(true)
     try {
-      const response = await fetch(`/api/batches/${batchId}`, {
+      const response = await fetch(`/api/batches/${batch.id}`, {
         method: 'DELETE',
       })
 
       if (response.ok) {
         addToast('success', 'Batch deleted successfully')
-        router.push('/dashboard/batches')
+        router.push('/dashboard/batch')
       } else {
         const data = await response.json()
         addToast('error', data.error || 'Failed to delete batch')
@@ -314,8 +322,9 @@ export default function BatchDetailPage() {
   }
 
   const handleExport = () => {
+    if (!batch) return
     const params = new URLSearchParams()
-    params.set('batchId', String(batchId))
+    params.set('batchId', String(batch.id))
     if (couponStatus) params.set('status', couponStatus)
     if (couponCourse) params.set('courseName', couponCourse)
 
@@ -693,7 +702,7 @@ export default function BatchDetailPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-4">
           <Link
-            href="/dashboard/batches"
+            href="/dashboard/batch"
             className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -705,7 +714,7 @@ export default function BatchDetailPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Link href={`/dashboard/batches/${batch.id}/edit`}>
+          <Link href={`/dashboard/batch/${batch.id}/edit`}>
             <Button variant="secondary">
               <Edit className="w-4 h-4" />
               Edit

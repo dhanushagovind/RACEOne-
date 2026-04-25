@@ -13,7 +13,7 @@ export default function EditBatchPage() {
   const params = useParams<{ id: string }>()
   const router = useRouter()
   const { addToast } = useToast()
-  const batchId = params?.id ? parseInt(params.id, 10) : NaN
+  const batchIdentifier = params?.id || ''
 
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
@@ -24,14 +24,14 @@ export default function EditBatchPage() {
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
-    if (Number.isFinite(batchId)) {
+    if (batchIdentifier) {
       fetchBatch()
     }
-  }, [batchId])
+  }, [batchIdentifier])
 
   const fetchBatch = async () => {
     try {
-      const response = await fetch(`/api/batches/${batchId}`)
+      const response = await fetch(`/api/batches/${batchIdentifier}`)
       const data = await response.json()
 
       if (data.success) {
@@ -40,7 +40,7 @@ export default function EditBatchPage() {
           description: data.data.description || '',
         })
       } else {
-        router.push('/dashboard/batches')
+        router.push('/dashboard/batch')
       }
     } catch (error) {
       addToast('error', 'Failed to fetch batch')
@@ -55,7 +55,7 @@ export default function EditBatchPage() {
     setIsSaving(true)
 
     try {
-      const response = await fetch(`/api/batches/${batchId}`, {
+      const response = await fetch(`/api/batches/${batchIdentifier}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
@@ -65,7 +65,7 @@ export default function EditBatchPage() {
 
       if (data.success) {
         addToast('success', 'Batch updated successfully')
-        router.push(`/dashboard/batches/${batchId}`)
+        router.push(`/dashboard/batch/${batchIdentifier}`)
       } else {
         setErrors({ general: data.error })
         addToast('error', data.error || 'Failed to update batch')
@@ -91,7 +91,7 @@ export default function EditBatchPage() {
       {/* Page header */}
       <div className="flex items-center gap-4">
         <Link
-          href={`/dashboard/batches/${batchId}`}
+          href={`/dashboard/batch/${batchIdentifier}`}
           className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -135,7 +135,7 @@ export default function EditBatchPage() {
           </CardContent>
 
           <div className="px-6 py-4 border-t border-gray-200 bg-gray-50/50 rounded-b-xl flex items-center justify-end gap-3">
-            <Link href={`/dashboard/batches/${batchId}`}>
+            <Link href={`/dashboard/batch/${batchIdentifier}`}>
               <Button variant="secondary" type="button">
                 Cancel
               </Button>
