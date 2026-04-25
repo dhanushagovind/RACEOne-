@@ -6,7 +6,7 @@ import { ToastProvider } from '@/components/ui/Toast'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'RACE CAPS',
+  title: 'RACEOne',
   description: 'A capstone tracking platform for students and admins',
   icons: {
     icon: '/logo-icon.png',

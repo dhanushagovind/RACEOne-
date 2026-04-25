@@ -4,8 +4,7 @@
 
 :root {
   --foreground-rgb: 17, 24, 39;
-  --background-start-rgb: 249, 250, 251;
-  --background-end-rgb: 255, 255, 255;
+  --background-rgb: 248, 250, 252;
 }
 
 * {
@@ -23,12 +22,13 @@ body {
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-    to bottom,
-    rgb(var(--background-start-rgb)),
-    rgb(var(--background-end-rgb))
-  );
+  background: rgb(var(--background-rgb));
   min-height: 100vh;
+}
+
+.dark body {
+  --foreground-rgb: 226, 232, 240;
+  --background-rgb: 2, 6, 23;
 }
 
 /* Custom scrollbar */

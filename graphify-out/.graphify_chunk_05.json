@@ -1,0 +1,679 @@
+{
+  "nodes": [
+    {
+      "id": "api_capstone_submission",
+      "label": "Capstone Submission API",
+      "kind": "api_route",
+      "source_file": "src/app/api/capstone1/submission/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "concept_capstone_pipeline",
+      "label": "Capstone Progression Pipeline",
+      "kind": "domain_concept",
+      "source_file": "src/app/api/capstone1/submission/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "concept_capstone2_unlock_rule",
+      "label": "CAPSTONE 2 unlock requires CAPSTONE 1 approval",
+      "kind": "business_rule",
+      "source_file": "src/app/api/capstone1/submission/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.98
+    },
+    {
+      "id": "concept_publication_unlock_rule",
+      "label": "Publication unlock requires CAPSTONE 2 approval",
+      "kind": "business_rule",
+      "source_file": "src/app/api/capstone1/submission/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.96
+    },
+    {
+      "id": "concept_race_curated_projects",
+      "label": "RACE curated project catalog",
+      "kind": "domain_concept",
+      "source_file": "src/app/api/capstone1/submission/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "concept_submission_lock_under_review",
+      "label": "Submission lock while status is PENDING or APPROVED",
+      "kind": "business_rule",
+      "source_file": "src/app/api/capstone1/submission/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.98
+    },
+    {
+      "id": "concept_coupon_lifecycle",
+      "label": "Coupon lifecycle state machine",
+      "kind": "state_machine",
+      "source_file": "src/app/api/coupons/[id]/actions/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.97
+    },
+    {
+      "id": "api_coupons_list",
+      "label": "Coupons Listing API",
+      "kind": "api_route",
+      "source_file": "src/app/api/coupons/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "api_coupon_actions",
+      "label": "Coupon Action API",
+      "kind": "api_route",
+      "source_file": "src/app/api/coupons/[id]/actions/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "api_coupon_email",
+      "label": "Coupon Email API",
+      "kind": "api_route",
+      "source_file": "src/app/api/coupons/[id]/email/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "api_coupon_bulk_actions",
+      "label": "Coupon Bulk Action API",
+      "kind": "api_route",
+      "source_file": "src/app/api/coupons/bulk-actions/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "concept_coupon_email_delivery",
+      "label": "Coupon SMTP delivery workflow",
+      "kind": "workflow",
+      "source_file": "src/app/api/coupons/[id]/email/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "api_dashboard_stats",
+      "label": "Dashboard Stats API",
+      "kind": "api_route",
+      "source_file": "src/app/api/dashboard/stats/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "concept_runtime_expiry_reconciliation",
+      "label": "Runtime coupon expiry reconciliation",
+      "kind": "background_like_logic",
+      "source_file": "src/app/api/dashboard/stats/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.93
+    },
+    {
+      "id": "api_explore_projects",
+      "label": "Explore Projects API",
+      "kind": "api_route",
+      "source_file": "src/app/api/explore/projects/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "concept_explore_default_fallback",
+      "label": "Fallback to in-code default curated projects",
+      "kind": "business_rule",
+      "source_file": "src/app/api/explore/projects/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.97
+    },
+    {
+      "id": "api_export_coupons",
+      "label": "Coupon CSV Export API",
+      "kind": "api_route",
+      "source_file": "src/app/api/export/coupons/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "api_import_csv",
+      "label": "CSV Import API",
+      "kind": "api_route",
+      "source_file": "src/app/api/import/csv/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "concept_csv_import_upsert_students",
+      "label": "CSV import creates students or updates fee balances",
+      "kind": "workflow",
+      "source_file": "src/app/api/import/csv/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.96
+    },
+    {
+      "id": "concept_coupon_code_encryption_boundary",
+      "label": "Coupon code encryption at persistence boundary",
+      "kind": "security_boundary",
+      "source_file": "src/app/api/import/csv/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "api_students_list",
+      "label": "Students Listing API",
+      "kind": "api_route",
+      "source_file": "src/app/api/students/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "api_student_detail",
+      "label": "Student Detail API",
+      "kind": "api_route",
+      "source_file": "src/app/api/students/[id]/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "api_users",
+      "label": "User Admin API",
+      "kind": "api_route",
+      "source_file": "src/app/api/users/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "api_user_delete",
+      "label": "User Delete API",
+      "kind": "api_route",
+      "source_file": "src/app/api/users/[id]/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "concept_admin_guardrails_user_deletion",
+      "label": "User deletion guardrails",
+      "kind": "business_rule",
+      "source_file": "src/app/api/users/[id]/route.ts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.98
+    },
+    {
+      "id": "ui_batches_page",
+      "label": "Batches Dashboard Page",
+      "kind": "ui_page",
+      "source_file": "src/app/dashboard/batches/page.tsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "ui_batch_detail_page",
+      "label": "Batch Detail Dashboard Page",
+      "kind": "ui_page",
+      "source_file": "src/app/dashboard/batches/[id]/page.tsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "ui_batch_edit_page",
+      "label": "Batch Edit Dashboard Page",
+      "kind": "ui_page",
+      "source_file": "src/app/dashboard/batches/[id]/edit/page.tsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "ui_batch_new_page",
+      "label": "Batch Create Dashboard Page",
+      "kind": "ui_page",
+      "source_file": "src/app/dashboard/batches/new/page.tsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "ui_explore_page",
+      "label": "Explore Dashboard Page",
+      "kind": "ui_page",
+      "source_file": "src/app/dashboard/explore/page.tsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "ui_capstone1_page",
+      "label": "Capstone 1 Page",
+      "kind": "ui_page",
+      "source_file": "src/app/dashboard/capstone-1/page.tsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "ui_capstone2_page",
+      "label": "Capstone 2 Page",
+      "kind": "ui_page",
+      "source_file": "src/app/dashboard/capstone-2/page.tsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "ui_redirect_legacy_activity",
+      "label": "Legacy Activity Redirect",
+      "kind": "ui_page",
+      "source_file": "src/app/dashboard/activity/page.tsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "ui_redirect_legacy_coupons",
+      "label": "Legacy Coupons Redirect",
+      "kind": "ui_page",
+      "source_file": "src/app/dashboard/coupons/page.tsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "api_caps_batches",
+      "label": "CAPS Batches API namespace",
+      "kind": "api_route_family",
+      "source_file": "src/app/dashboard/batches/page.tsx",
+      "confidence": "AMBIGUOUS",
+      "confidence_score": 0.54
+    },
+    {
+      "id": "api_batches",
+      "label": "Batches API namespace",
+      "kind": "api_route_family",
+      "source_file": "src/app/dashboard/batches/[id]/page.tsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.9
+    },
+    {
+      "id": "api_admin_explore_projects",
+      "label": "Admin Explore Projects API",
+      "kind": "api_route_family",
+      "source_file": "src/app/dashboard/explore/page.tsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.92
+    },
+    {
+      "id": "api_auth_me",
+      "label": "Auth Me API",
+      "kind": "api_route",
+      "source_file": "src/app/dashboard/explore/page.tsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.9
+    },
+    {
+      "id": "ui_ria_assistant",
+      "label": "RIA Assistant Route",
+      "kind": "ui_route",
+      "source_file": "src/app/dashboard/explore/page.tsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.88
+    }
+  ],
+  "edges": [
+    {
+      "source": "api_capstone_submission",
+      "target": "concept_capstone_pipeline",
+      "relation": "materializes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.96
+    },
+    {
+      "source": "concept_capstone_pipeline",
+      "target": "concept_capstone2_unlock_rule",
+      "relation": "contains_rule",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.98
+    },
+    {
+      "source": "concept_capstone_pipeline",
+      "target": "concept_publication_unlock_rule",
+      "relation": "contains_rule",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.96
+    },
+    {
+      "source": "api_capstone_submission",
+      "target": "concept_submission_lock_under_review",
+      "relation": "enforces",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.98
+    },
+    {
+      "source": "api_capstone_submission",
+      "target": "concept_race_curated_projects",
+      "relation": "validates_against",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.96
+    },
+    {
+      "source": "api_capstone_submission",
+      "target": "concept_coupon_code_encryption_boundary",
+      "relation": "separate_security_pattern_from",
+      "confidence": "INFERRED",
+      "confidence_score": 0.66
+    },
+    {
+      "source": "api_coupons_list",
+      "target": "concept_coupon_lifecycle",
+      "relation": "projects_state_for_ui",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.93
+    },
+    {
+      "source": "api_coupon_actions",
+      "target": "concept_coupon_lifecycle",
+      "relation": "executes_transitions",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "source": "api_coupon_bulk_actions",
+      "target": "concept_coupon_lifecycle",
+      "relation": "executes_bulk_transitions",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.97
+    },
+    {
+      "source": "api_coupon_email",
+      "target": "concept_coupon_email_delivery",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.97
+    },
+    {
+      "source": "concept_coupon_email_delivery",
+      "target": "concept_coupon_code_encryption_boundary",
+      "relation": "decrypts_before_delivery",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "api_export_coupons",
+      "target": "concept_coupon_code_encryption_boundary",
+      "relation": "decrypts_for_export",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "api_import_csv",
+      "target": "concept_coupon_code_encryption_boundary",
+      "relation": "encrypts_before_insert",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.96
+    },
+    {
+      "source": "api_import_csv",
+      "target": "concept_csv_import_upsert_students",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.97
+    },
+    {
+      "source": "api_dashboard_stats",
+      "target": "concept_runtime_expiry_reconciliation",
+      "relation": "performs",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "api_dashboard_stats",
+      "target": "concept_coupon_lifecycle",
+      "relation": "reconciles_expired_state",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.9
+    },
+    {
+      "source": "api_explore_projects",
+      "target": "concept_race_curated_projects",
+      "relation": "serves",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "api_explore_projects",
+      "target": "concept_explore_default_fallback",
+      "relation": "enforces",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.98
+    },
+    {
+      "source": "ui_batch_detail_page",
+      "target": "api_students_list",
+      "relation": "consumes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "source": "ui_batch_detail_page",
+      "target": "api_coupons_list",
+      "relation": "consumes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "source": "ui_batch_detail_page",
+      "target": "api_import_csv",
+      "relation": "triggers",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "source": "ui_batch_detail_page",
+      "target": "api_coupon_actions",
+      "relation": "triggers",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "source": "ui_batch_detail_page",
+      "target": "api_coupon_email",
+      "relation": "triggers_after_distribution",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.96
+    },
+    {
+      "source": "ui_batch_detail_page",
+      "target": "api_coupon_bulk_actions",
+      "relation": "triggers",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "source": "ui_batch_detail_page",
+      "target": "api_export_coupons",
+      "relation": "opens_export_download",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.98
+    },
+    {
+      "source": "ui_batch_detail_page",
+      "target": "api_batches",
+      "relation": "depends_on_batch_crud",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.91
+    },
+    {
+      "source": "ui_batch_edit_page",
+      "target": "api_batches",
+      "relation": "consumes_and_updates",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.92
+    },
+    {
+      "source": "ui_batch_new_page",
+      "target": "api_batches",
+      "relation": "creates_batch",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.92
+    },
+    {
+      "source": "ui_batches_page",
+      "target": "api_caps_batches",
+      "relation": "consumes_and_creates",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.96
+    },
+    {
+      "source": "ui_batches_page",
+      "target": "api_batches",
+      "relation": "route_namespace_mismatch_possible",
+      "confidence": "AMBIGUOUS",
+      "confidence_score": 0.58
+    },
+    {
+      "source": "ui_explore_page",
+      "target": "api_explore_projects",
+      "relation": "consumes_with_infinite_scroll",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.98
+    },
+    {
+      "source": "ui_explore_page",
+      "target": "api_auth_me",
+      "relation": "uses_for_role_detection",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.94
+    },
+    {
+      "source": "ui_explore_page",
+      "target": "api_capstone_submission",
+      "relation": "infers_student_phase_from_submission",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "source": "ui_explore_page",
+      "target": "api_admin_explore_projects",
+      "relation": "admin_mutation_channel",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.96
+    },
+    {
+      "source": "ui_explore_page",
+      "target": "ui_ria_assistant",
+      "relation": "navigates_to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.88
+    },
+    {
+      "source": "ui_capstone1_page",
+      "target": "api_capstone_submission",
+      "relation": "likely_primary_data_source",
+      "confidence": "INFERRED",
+      "confidence_score": 0.72
+    },
+    {
+      "source": "ui_capstone2_page",
+      "target": "api_capstone_submission",
+      "relation": "likely_primary_data_source",
+      "confidence": "INFERRED",
+      "confidence_score": 0.72
+    },
+    {
+      "source": "api_users",
+      "target": "api_user_delete",
+      "relation": "complements_admin_user_lifecycle",
+      "confidence": "INFERRED",
+      "confidence_score": 0.88
+    },
+    {
+      "source": "api_user_delete",
+      "target": "concept_admin_guardrails_user_deletion",
+      "relation": "enforces",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.98
+    },
+    {
+      "source": "ui_redirect_legacy_activity",
+      "target": "ui_batch_detail_page",
+      "relation": "legacy_nav_consolidation",
+      "confidence": "AMBIGUOUS",
+      "confidence_score": 0.41
+    },
+    {
+      "source": "ui_redirect_legacy_coupons",
+      "target": "ui_batch_detail_page",
+      "relation": "legacy_nav_consolidation",
+      "confidence": "INFERRED",
+      "confidence_score": 0.63
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "flow_capstone2_submission_gated",
+      "relation": "workflow",
+      "nodes": [
+        "ui_explore_page",
+        "api_capstone_submission",
+        "concept_capstone2_unlock_rule",
+        "concept_capstone_pipeline"
+      ],
+      "description": "Student phase experience and CAPSTONE 2 availability are derived from CAPSTONE 1 review outcome and milestones.",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.91
+    },
+    {
+      "id": "flow_batch_coupon_operations",
+      "relation": "workflow",
+      "nodes": [
+        "ui_batch_detail_page",
+        "api_import_csv",
+        "api_coupons_list",
+        "api_coupon_actions",
+        "api_coupon_bulk_actions",
+        "api_coupon_email",
+        "api_export_coupons",
+        "concept_coupon_lifecycle"
+      ],
+      "description": "Batch detail page orchestrates coupon ingestion, lifecycle transitions, optional email delivery, and CSV export.",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.97
+    },
+    {
+      "id": "flow_curated_projects_source_fallback",
+      "relation": "fallback_strategy",
+      "nodes": [
+        "ui_explore_page",
+        "api_explore_projects",
+        "concept_race_curated_projects",
+        "concept_explore_default_fallback"
+      ],
+      "description": "Explore data comes from admin-managed DB rows when available, otherwise from static curated defaults.",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.96
+    },
+    {
+      "id": "flow_coupon_code_protection",
+      "relation": "security_flow",
+      "nodes": [
+        "api_import_csv",
+        "api_coupons_list",
+        "api_coupon_email",
+        "api_export_coupons",
+        "concept_coupon_code_encryption_boundary"
+      ],
+      "description": "Coupon codes are encrypted at ingest and decrypted only for outbound contexts (email/export).",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "flow_batches_api_namespace_split",
+      "relation": "integration_risk",
+      "nodes": [
+        "ui_batches_page",
+        "api_caps_batches",
+        "api_batches",
+        "ui_batch_detail_page"
+      ],
+      "description": "Batch list page targets `/api/caps/batches` while related pages use `/api/batches/*`, suggesting either intentional split or possible inconsistency.",
+      "confidence": "AMBIGUOUS",
+      "confidence_score": 0.57
+    }
+  ],
+  "input_tokens": 29100,
+  "output_tokens": 5200
+}

@@ -1,0 +1,192 @@
+{
+  "nodes": [
+    {"id": "file:src/app/dashboard/page.tsx", "type": "file", "name": "Dashboard Root Page"},
+    {"id": "file:src/middleware.ts", "type": "file", "name": "Request Middleware"},
+    {"id": "file:prisma/seed.ts", "type": "file", "name": "Prisma Seed Script"},
+    {"id": "file:src/app/api/auth/login/route.ts", "type": "file", "name": "Auth Login API"},
+    {"id": "file:src/app/api/auth/logout/route.ts", "type": "file", "name": "Auth Logout API"},
+    {"id": "file:src/app/api/auth/me/route.ts", "type": "file", "name": "Auth Session API"},
+    {"id": "file:src/app/api/audit-logs/route.ts", "type": "file", "name": "Audit Logs API"},
+    {"id": "file:src/app/api/admin/capstone1/submissions/route.ts", "type": "file", "name": "Admin Capstone Submissions List API"},
+    {"id": "file:src/app/api/admin/capstone1/submissions/[id]/route.ts", "type": "file", "name": "Admin Capstone Submission Detail API"},
+    {"id": "file:src/app/api/admin/capstone1/submissions/[id]/decision/route.ts", "type": "file", "name": "Admin Capstone Decision API"},
+    {"id": "file:src/app/api/admin/capstone1/submissions/[id]/milestones/route.ts", "type": "file", "name": "Admin Capstone Milestone Verification API"},
+    {"id": "file:src/app/api/admin/capstone1/submissions/[id]/workflow/route.ts", "type": "file", "name": "Admin Capstone Workflow API"},
+    {"id": "file:src/app/api/capstone1/milestones/route.ts", "type": "file", "name": "Student Capstone Milestones API"},
+    {"id": "file:src/app/api/admin/explore/projects/route.ts", "type": "file", "name": "Admin Explore Projects Collection API"},
+    {"id": "file:src/app/api/admin/explore/projects/[id]/route.ts", "type": "file", "name": "Admin Explore Project Item API"},
+    {"id": "file:src/app/api/batches/route.ts", "type": "file", "name": "Batches Collection API"},
+    {"id": "file:src/app/api/batches/[id]/route.ts", "type": "file", "name": "Batch Item API"},
+    {"id": "file:src/app/api/caps/batches/route.ts", "type": "file", "name": "CAPS Batches API"},
+    {"id": "file:src/app/api/caps/students/route.ts", "type": "file", "name": "CAPS Students API"},
+    {"id": "file:src/app/api/caps/students/assign/route.ts", "type": "file", "name": "CAPS Assign Student Batch API"},
+    {"id": "entity:auth_session", "type": "service", "name": "Session/Auth Guard"},
+    {"id": "entity:csrf_token", "type": "security", "name": "CSRF Token"},
+    {"id": "entity:login_rate_limit", "type": "security", "name": "Login Rate Limiter"},
+    {"id": "entity:audit_log_action", "type": "service", "name": "Audit Logging"},
+    {"id": "entity:parse_milestones", "type": "service", "name": "Milestone Parser"},
+    {"id": "entity:parse_capstone_assets", "type": "service", "name": "Capstone Assets Parser"},
+    {"id": "entity:prisma_user", "type": "model", "name": "User"},
+    {"id": "entity:prisma_batch", "type": "model", "name": "Batch"},
+    {"id": "entity:prisma_coupon", "type": "model", "name": "Coupon"},
+    {"id": "entity:prisma_audit_log", "type": "model", "name": "AuditLog"},
+    {"id": "entity:prisma_capstone_submission", "type": "model", "name": "CapstoneSubmission"},
+    {"id": "entity:prisma_capstone_review_comment", "type": "model", "name": "CapstoneReviewComment"},
+    {"id": "entity:prisma_curated_race_project", "type": "model", "name": "CuratedRaceProject"},
+    {"id": "entity:dashboard_role_switch", "type": "frontend_flow", "name": "Role-based Dashboard Routing"},
+    {"id": "entity:student_dashboard_route_guard", "type": "access_policy", "name": "Student Dashboard Route Restriction"},
+    {"id": "entity:capstone_phase_machine", "type": "workflow", "name": "Capstone Phase State Machine"},
+    {"id": "entity:explore_domain_validation", "type": "validation", "name": "Explore Domain Validation"},
+    {"id": "entity:batch_assignment", "type": "workflow", "name": "Student-to-Batch Assignment"},
+    {"id": "entity:legacy_staff_role_mapping", "type": "compatibility", "name": "Legacy STAFF->STUDENT Role Mapping"}
+  ],
+  "edges": [
+    {"source": "file:src/app/dashboard/page.tsx", "target": "file:src/app/api/auth/me/route.ts", "relation": "calls_endpoint_to_resolve_user_role", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/dashboard/page.tsx", "target": "entity:dashboard_role_switch", "relation": "implements", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "entity:dashboard_role_switch", "target": "entity:auth_session", "relation": "depends_on_authenticated_role", "classification": "EXTRACTED", "confidence_score": 0.94},
+
+    {"source": "file:src/middleware.ts", "target": "entity:auth_session", "relation": "enforces_session_presence", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/middleware.ts", "target": "entity:student_dashboard_route_guard", "relation": "implements", "classification": "EXTRACTED", "confidence_score": 0.98},
+    {"source": "file:src/middleware.ts", "target": "entity:auth_session", "relation": "injects_user_headers_for_api_requests", "classification": "EXTRACTED", "confidence_score": 0.96},
+    {"source": "file:src/middleware.ts", "target": "file:src/app/api/auth/login/route.ts", "relation": "marks_as_public_api_path", "classification": "EXTRACTED", "confidence_score": 0.97},
+
+    {"source": "file:src/app/api/auth/login/route.ts", "target": "entity:login_rate_limit", "relation": "checks_and_updates_login_attempt_window", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/auth/login/route.ts", "target": "entity:auth_session", "relation": "creates_session_token_and_cookie", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/auth/login/route.ts", "target": "entity:csrf_token", "relation": "issues_and_sets_csrf_cookie", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/auth/login/route.ts", "target": "entity:audit_log_action", "relation": "logs_successful_login", "classification": "EXTRACTED", "confidence_score": 0.98},
+    {"source": "file:src/app/api/auth/login/route.ts", "target": "entity:legacy_staff_role_mapping", "relation": "normalizes_legacy_staff_to_student_role", "classification": "EXTRACTED", "confidence_score": 0.97},
+    {"source": "entity:legacy_staff_role_mapping", "target": "entity:dashboard_role_switch", "relation": "prevents_non_admin_dashboard_branching_breakage", "classification": "INFERRED", "confidence_score": 0.76},
+
+    {"source": "file:src/app/api/auth/logout/route.ts", "target": "entity:auth_session", "relation": "clears_session_cookie", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/auth/logout/route.ts", "target": "entity:audit_log_action", "relation": "logs_logout_if_session_exists", "classification": "EXTRACTED", "confidence_score": 0.96},
+
+    {"source": "file:src/app/api/auth/me/route.ts", "target": "entity:auth_session", "relation": "returns_current_session_identity", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/auth/me/route.ts", "target": "entity:prisma_user", "relation": "reads_user_batch_association", "classification": "EXTRACTED", "confidence_score": 0.95},
+
+    {"source": "file:src/app/api/audit-logs/route.ts", "target": "entity:prisma_audit_log", "relation": "lists_paginated_logs_with_search", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/audit-logs/route.ts", "target": "entity:auth_session", "relation": "requires_active_session", "classification": "EXTRACTED", "confidence_score": 0.99},
+
+    {"source": "file:src/app/api/admin/capstone1/submissions/route.ts", "target": "entity:auth_session", "relation": "requires_admin_access", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/admin/capstone1/submissions/route.ts", "target": "entity:prisma_capstone_submission", "relation": "queries_submissions_with_user_and_latest_review_comment", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/admin/capstone1/submissions/route.ts", "target": "entity:parse_milestones", "relation": "computes_milestone_progress", "classification": "EXTRACTED", "confidence_score": 0.98},
+    {"source": "file:src/app/api/admin/capstone1/submissions/route.ts", "target": "entity:parse_capstone_assets", "relation": "hydrates_capstone2_assets", "classification": "EXTRACTED", "confidence_score": 0.97},
+    {"source": "file:src/app/api/admin/capstone1/submissions/route.ts", "target": "entity:capstone_phase_machine", "relation": "derives_pipeline_stage_from_review_and_capstone2_fields", "classification": "EXTRACTED", "confidence_score": 0.98},
+
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/route.ts", "target": "entity:auth_session", "relation": "requires_admin_access", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/route.ts", "target": "entity:prisma_capstone_submission", "relation": "fetches_full_submission_with_review_history", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/route.ts", "target": "entity:capstone_phase_machine", "relation": "derives_stage_for_single_submission", "classification": "EXTRACTED", "confidence_score": 0.98},
+
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/decision/route.ts", "target": "entity:auth_session", "relation": "requires_admin_access", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/decision/route.ts", "target": "entity:prisma_capstone_submission", "relation": "updates_review_status_and_phase", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/decision/route.ts", "target": "entity:prisma_capstone_review_comment", "relation": "creates_review_comment_entry", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/decision/route.ts", "target": "entity:audit_log_action", "relation": "logs_review_decision", "classification": "EXTRACTED", "confidence_score": 0.98},
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/decision/route.ts", "target": "entity:capstone_phase_machine", "relation": "transitions_phase_capstone1_to_capstone2_only_on_approval", "classification": "EXTRACTED", "confidence_score": 0.98},
+
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/milestones/route.ts", "target": "entity:auth_session", "relation": "requires_admin_access", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/milestones/route.ts", "target": "entity:parse_milestones", "relation": "reads_and_rewrites_milestone_completion", "classification": "EXTRACTED", "confidence_score": 0.98},
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/milestones/route.ts", "target": "entity:audit_log_action", "relation": "logs_admin_milestone_verification", "classification": "EXTRACTED", "confidence_score": 0.97},
+
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/workflow/route.ts", "target": "entity:auth_session", "relation": "requires_admin_access", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/workflow/route.ts", "target": "entity:prisma_capstone_submission", "relation": "patches_mentor_viva_and_capstone2_fields", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/workflow/route.ts", "target": "entity:capstone_phase_machine", "relation": "sets_publication_phase_when_capstone2_approved", "classification": "EXTRACTED", "confidence_score": 0.98},
+    {"source": "file:src/app/api/admin/capstone1/submissions/[id]/workflow/route.ts", "target": "entity:audit_log_action", "relation": "logs_workflow_field_changes", "classification": "EXTRACTED", "confidence_score": 0.97},
+
+    {"source": "file:src/app/api/capstone1/milestones/route.ts", "target": "entity:auth_session", "relation": "requires_authenticated_student", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/capstone1/milestones/route.ts", "target": "entity:parse_milestones", "relation": "validates_requested_milestone_updates_against_stored_set", "classification": "EXTRACTED", "confidence_score": 0.98},
+    {"source": "file:src/app/api/capstone1/milestones/route.ts", "target": "entity:prisma_capstone_submission", "relation": "updates_milestones_json_for_student_submission", "classification": "EXTRACTED", "confidence_score": 0.98},
+    {"source": "file:src/app/api/capstone1/milestones/route.ts", "target": "entity:audit_log_action", "relation": "logs_student_milestone_progress_update", "classification": "EXTRACTED", "confidence_score": 0.97},
+    {"source": "file:src/app/api/capstone1/milestones/route.ts", "target": "file:src/app/api/admin/capstone1/submissions/[id]/milestones/route.ts", "relation": "shares_milestones_json_contract_for_same_submission_entity", "classification": "INFERRED", "confidence_score": 0.88},
+    {"source": "file:src/app/api/capstone1/milestones/route.ts", "target": "file:src/app/api/admin/capstone1/submissions/[id]/milestones/route.ts", "relation": "may_cause_last_write_wins_conflict_on_concurrent_updates", "classification": "AMBIGUOUS", "confidence_score": 0.54},
+
+    {"source": "file:src/app/api/admin/explore/projects/route.ts", "target": "entity:auth_session", "relation": "requires_admin_access", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/admin/explore/projects/route.ts", "target": "entity:explore_domain_validation", "relation": "validates_domain_against_curated_list", "classification": "EXTRACTED", "confidence_score": 0.98},
+    {"source": "file:src/app/api/admin/explore/projects/route.ts", "target": "entity:prisma_curated_race_project", "relation": "creates_and_lists_curated_projects", "classification": "EXTRACTED", "confidence_score": 0.99},
+
+    {"source": "file:src/app/api/admin/explore/projects/[id]/route.ts", "target": "entity:auth_session", "relation": "requires_admin_access", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/admin/explore/projects/[id]/route.ts", "target": "entity:explore_domain_validation", "relation": "validates_domain_on_update", "classification": "EXTRACTED", "confidence_score": 0.98},
+    {"source": "file:src/app/api/admin/explore/projects/[id]/route.ts", "target": "entity:prisma_curated_race_project", "relation": "updates_and_deletes_curated_projects", "classification": "EXTRACTED", "confidence_score": 0.99},
+
+    {"source": "file:src/app/api/batches/route.ts", "target": "entity:prisma_batch", "relation": "lists_and_creates_batches", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/batches/route.ts", "target": "entity:prisma_coupon", "relation": "aggregates_coupon_status_per_batch", "classification": "EXTRACTED", "confidence_score": 0.97},
+    {"source": "file:src/app/api/batches/route.ts", "target": "entity:audit_log_action", "relation": "logs_batch_create", "classification": "EXTRACTED", "confidence_score": 0.97},
+
+    {"source": "file:src/app/api/batches/[id]/route.ts", "target": "entity:prisma_batch", "relation": "gets_updates_and_deletes_batch", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/batches/[id]/route.ts", "target": "entity:prisma_coupon", "relation": "aggregates_coupon_stats_for_batch_detail", "classification": "EXTRACTED", "confidence_score": 0.97},
+    {"source": "file:src/app/api/batches/[id]/route.ts", "target": "entity:audit_log_action", "relation": "logs_batch_update_and_delete", "classification": "EXTRACTED", "confidence_score": 0.97},
+
+    {"source": "file:src/app/api/caps/batches/route.ts", "target": "entity:auth_session", "relation": "requires_admin_access", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/caps/batches/route.ts", "target": "entity:prisma_batch", "relation": "lists_and_creates_batches_for_caps_workflow", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/caps/batches/route.ts", "target": "entity:audit_log_action", "relation": "logs_batch_creation_with_create_batch_action", "classification": "EXTRACTED", "confidence_score": 0.96},
+    {"source": "file:src/app/api/caps/batches/route.ts", "target": "file:src/app/api/batches/route.ts", "relation": "duplicates_batch_creation_capability_with_different_audit_action_name", "classification": "INFERRED", "confidence_score": 0.79},
+
+    {"source": "file:src/app/api/caps/students/route.ts", "target": "entity:auth_session", "relation": "requires_admin_access", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/caps/students/route.ts", "target": "entity:prisma_user", "relation": "lists_student_users_and_batch_links", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/caps/students/route.ts", "target": "entity:prisma_batch", "relation": "lists_available_batches_for_assignment_ui", "classification": "EXTRACTED", "confidence_score": 0.98},
+
+    {"source": "file:src/app/api/caps/students/assign/route.ts", "target": "entity:auth_session", "relation": "requires_admin_access", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:src/app/api/caps/students/assign/route.ts", "target": "entity:batch_assignment", "relation": "implements_student_batch_assignment_update", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "entity:batch_assignment", "target": "entity:prisma_user", "relation": "writes_user_batch_id", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "entity:batch_assignment", "target": "entity:prisma_batch", "relation": "validates_target_batch_exists_when_non_null", "classification": "EXTRACTED", "confidence_score": 0.98},
+    {"source": "file:src/app/api/caps/students/assign/route.ts", "target": "entity:audit_log_action", "relation": "logs_assign_batch_action", "classification": "EXTRACTED", "confidence_score": 0.97},
+
+    {"source": "file:prisma/seed.ts", "target": "entity:prisma_batch", "relation": "ensures_sample_batch_exists", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:prisma/seed.ts", "target": "entity:prisma_user", "relation": "upserts_default_admin_and_student_accounts", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:prisma/seed.ts", "target": "entity:prisma_curated_race_project", "relation": "upserts_curated_projects_across_domains", "classification": "EXTRACTED", "confidence_score": 0.99},
+    {"source": "file:prisma/seed.ts", "target": "entity:prisma_audit_log", "relation": "writes_seed_completion_audit_record", "classification": "EXTRACTED", "confidence_score": 0.98},
+    {"source": "file:prisma/seed.ts", "target": "file:src/app/api/auth/login/route.ts", "relation": "provides_default_credentials_consumed_by_login_flow", "classification": "INFERRED", "confidence_score": 0.83},
+
+    {"source": "file:src/middleware.ts", "target": "file:src/app/api/audit-logs/route.ts", "relation": "likely_supplies_x_user_headers_not_consumed_in_handler", "classification": "AMBIGUOUS", "confidence_score": 0.41}
+  ],
+  "hyperedges": [
+    {
+      "id": "hyperedge:capstone_admin_review_cycle",
+      "relation": "coordinates_review_lifecycle",
+      "nodes": [
+        "file:src/app/api/admin/capstone1/submissions/route.ts",
+        "file:src/app/api/admin/capstone1/submissions/[id]/route.ts",
+        "file:src/app/api/admin/capstone1/submissions/[id]/decision/route.ts",
+        "file:src/app/api/admin/capstone1/submissions/[id]/milestones/route.ts",
+        "file:src/app/api/admin/capstone1/submissions/[id]/workflow/route.ts",
+        "entity:prisma_capstone_submission",
+        "entity:prisma_capstone_review_comment",
+        "entity:capstone_phase_machine"
+      ],
+      "classification": "EXTRACTED",
+      "confidence_score": 0.96
+    },
+    {
+      "id": "hyperedge:auth_session_lifecycle",
+      "relation": "orchestrates_login_guard_and_identity_resolution",
+      "nodes": [
+        "file:src/app/api/auth/login/route.ts",
+        "file:src/app/api/auth/logout/route.ts",
+        "file:src/app/api/auth/me/route.ts",
+        "file:src/middleware.ts",
+        "file:src/app/dashboard/page.tsx",
+        "entity:auth_session",
+        "entity:csrf_token",
+        "entity:login_rate_limit"
+      ],
+      "classification": "EXTRACTED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "hyperedge:batch_management_surface",
+      "relation": "overlapping_batch_admin_surfaces",
+      "nodes": [
+        "file:src/app/api/batches/route.ts",
+        "file:src/app/api/batches/[id]/route.ts",
+        "file:src/app/api/caps/batches/route.ts",
+        "file:src/app/api/caps/students/route.ts",
+        "file:src/app/api/caps/students/assign/route.ts",
+        "entity:prisma_batch",
+        "entity:prisma_user",
+        "entity:batch_assignment"
+      ],
+      "classification": "INFERRED",
+      "confidence_score": 0.86
+    }
+  ],
+  "input_tokens": 35600,
+  "output_tokens": 5100
+}

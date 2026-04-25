@@ -1,41 +1,48 @@
 'use client'
 
 import { ReactNode, useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
-import { cn } from '@/lib/utils'
 import {
-  Bot,
-  ClipboardCheck,
+  BookOpen,
+  CircleHelp,
   Compass,
-  GraduationCap,
   LayoutDashboard,
-  LogOut,
-  Menu,
   Settings,
-  Users,
+  Bot,
+  TrendingUp,
 } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useToast } from '@/components/ui/Toast'
+import { Sidebar, type SidebarItem } from '@/components/dashboard/Sidebar'
+import { Topbar, type TopbarNotification } from '@/components/dashboard/Topbar'
 import type { UserRole } from '@/types'
 
-interface DashboardLayoutProps {
+type DashboardLayoutProps = {
   children: ReactNode
 }
 
-const baseNavigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Explore', href: '/dashboard/explore', icon: Compass },
-  { name: 'RIA', href: '/dashboard/ria', icon: Bot },
-]
+const PAGE_TITLES: Record<string, string> = {
+  '/dashboard': 'Dashboard',
+  '/dashboard/capstone-1': 'CAPSTONE 1',
+  '/dashboard/capstone-2': 'CAPSTONE 2',
+  '/dashboard/publication': 'Publication',
+  '/dashboard/explore': 'Explore',
+  '/dashboard/reviews': 'Review',
+  '/dashboard/students': 'Students',
+  '/dashboard/batches': 'Batches',
+  '/dashboard/ria': 'RIA',
+  '/dashboard/settings': 'Settings',
+}
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
+  const pathname = usePathname() ?? '/dashboard'
+  const router = useRouter()
+  const { addToast } = useToast()
+
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [currentUserRole, setCurrentUserRole] = useState<UserRole | null>(null)
   const [currentUsername, setCurrentUsername] = useState('User')
-  const pathname = usePathname() ?? ''
-  const router = useRouter()
-  const { addToast } = useToast()
+  const [notifications, setNotifications] = useState<TopbarNotification[]>([])
 
   useEffect(() => {
     const loadCurrentUser = async () => {
@@ -44,31 +51,141 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         const data = await response.json()
 
         if (response.ok && data.success && data.data) {
-          setCurrentUserRole(data.data.role)
+          const role = data.data.role as UserRole
+          setCurrentUserRole(role)
           setCurrentUsername(data.data.username || 'User')
+          await loadNotifications(role)
         }
       } catch {
-        // middleware protects routes already
+        // Route middleware guards auth state.
       }
     }
+
+    document.documentElement.classList.remove('dark')
 
     loadCurrentUser()
   }, [])
 
-  const navigation = useMemo(
-    () => [
-      ...baseNavigation,
+  const loadNotifications = async (role: UserRole) => {
+    try {
+      if (role === 'ADMIN') {
+        const response = await fetch('/api/admin/capstone1/submissions')
+        const data = await response.json()
+        if (response.ok && data?.success && Array.isArray(data.data)) {
+          const items = data.data.slice(0, 6).map((row: {
+            id: number
+            reviewStatus: string
+            title: string
+            user: { username: string }
+            updatedAt: string
+          }) => ({
+            id: `admin-${row.id}`,
+            title: `${row.user.username} • ${row.reviewStatus.replace('_', ' ')}`,
+            subtitle: `${row.title} • ${new Date(row.updatedAt).toLocaleDateString()}`,
+            href: `/dashboard/reviews/${row.id}`,
+            unread: true,
+          }))
+          setNotifications(items)
+        }
+        return
+      }
+
+      const response = await fetch('/api/capstone1/submission')
+      const data = await response.json()
+      if (response.ok && data?.success && data?.data) {
+        const submission = data.data
+        const items: TopbarNotification[] = []
+        items.push({
+          id: 'student-review-status',
+          title: `CAPSTONE 1 status: ${String(submission.reviewStatus || 'PENDING').replace('_', ' ')}`,
+          subtitle: 'Check your latest review state',
+          href: '/dashboard',
+          unread: true,
+        })
+        if (submission?.mentor?.name) {
+          items.push({
+            id: 'student-mentor-assigned',
+            title: `Mentor assigned: ${submission.mentor.name}`,
+            subtitle: 'You can now continue CAPSTONE 2',
+            href: '/dashboard',
+            unread: true,
+          })
+        }
+        if (submission?.viva?.scheduledAt) {
+          items.push({
+            id: 'student-viva',
+            title: 'Viva schedule updated',
+            subtitle: new Date(submission.viva.scheduledAt).toLocaleString(),
+            href: '/dashboard',
+            unread: true,
+          })
+        }
+        const comment = Array.isArray(submission.reviewComments) ? submission.reviewComments[0] : null
+        if (comment) {
+          items.push({
+            id: `student-comment-${comment.id}`,
+            title: 'New admin comment',
+            subtitle: comment.comment || 'Admin added a decision comment.',
+            href: '/dashboard',
+            unread: true,
+          })
+        }
+        setNotifications(items)
+      }
+    } catch {
+      // Keep UI usable even if notification fetch fails.
+      setNotifications([])
+    }
+  }
+
+  const handleNotificationRead = (id: string) => {
+    setNotifications((prev) => prev.map((item) => (item.id === id ? { ...item, unread: false } : item)))
+  }
+
+  const handleMarkAllNotificationsRead = () => {
+    setNotifications((prev) => prev.map((item) => ({ ...item, unread: false })))
+  }
+
+  const sidebarItems = useMemo<SidebarItem[]>(() => {
+    const baseItems: SidebarItem[] = [
+      {
+        label: 'Dashboard',
+        href: '/dashboard',
+        icon: LayoutDashboard,
+        children:
+          currentUserRole === 'ADMIN'
+            ? undefined
+            : [
+                { label: 'CAPSTONE 1', href: '/dashboard/capstone-1' },
+                { label: 'CAPSTONE 2', href: '/dashboard/capstone-2' },
+                { label: 'Publication', href: '/dashboard/publication' },
+              ],
+      },
+      { label: 'Explore', href: '/dashboard/explore', icon: Compass },
       ...(currentUserRole === 'ADMIN'
         ? [
-            { name: 'Reviews', href: '/dashboard/reviews', icon: ClipboardCheck },
-            { name: 'Students', href: '/dashboard/students', icon: GraduationCap },
-            { name: 'Batches', href: '/dashboard/batches', icon: Users },
-            { name: 'Settings', href: '/dashboard/settings', icon: Settings },
+            {
+              label: 'Review',
+              href: '/dashboard/reviews',
+              icon: TrendingUp,
+            } as SidebarItem,
           ]
         : []),
-    ],
-    [currentUserRole]
-  )
+      { label: 'RIA', href: '/dashboard/ria', icon: Bot },
+      { label: 'Settings', href: '/dashboard/settings', icon: Settings },
+    ]
+
+    return baseItems
+  }, [currentUserRole])
+
+  const pageTitle = useMemo(() => {
+    const direct = PAGE_TITLES[pathname]
+    if (direct) return direct
+    if (pathname.startsWith('/dashboard/reviews/')) return 'Student Review'
+    if (pathname.startsWith('/dashboard/students/')) return 'Student Profile'
+    if (pathname.startsWith('/dashboard/batches/')) return 'Batch Details'
+    return 'Dashboard'
+  }, [pathname])
 
   const handleLogout = async () => {
     try {
@@ -84,101 +201,37 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f8fc]">
-      <button
-        onClick={() => setSidebarOpen(true)}
-        className="lg:hidden fixed top-4 left-4 z-50 p-2.5 bg-white border border-slate-200 rounded-xl text-slate-700"
-        aria-label="Open menu"
-      >
-        <Menu className="w-5 h-5" />
-      </button>
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <Sidebar
+        isOpen={sidebarOpen}
+        currentPath={pathname}
+        onClose={() => setSidebarOpen(false)}
+        items={sidebarItems}
+      />
 
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-slate-900/30 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
+      <div className="min-h-screen lg:ml-[259px]">
+        <Topbar
+          pageTitle={pageTitle}
+          userName={currentUsername}
+          onMenuClick={() => setSidebarOpen(true)}
+          onLogout={handleLogout}
+          notifications={notifications}
+          onNotificationRead={handleNotificationRead}
+          onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
         />
-      )}
 
-      <aside
-        className={cn(
-          'fixed left-0 top-0 z-50 h-full w-[290px] border-r border-slate-100 bg-white/95 backdrop-blur transition-transform duration-300',
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        )}
-      >
-        <div className="h-full flex flex-col">
-          <div className="px-7 pt-8 pb-5">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-transparent flex items-center justify-center">
-                <Image src="/logo-icon.png" alt="RACE CAPS" width={42} height={42} className="w-[42px] h-[42px]" />
-              </div>
-              <div>
-                <p className="text-[22px] font-bold text-slate-900 tracking-tight">RACE CAPS</p>
-              </div>
-            </div>
-          </div>
-
-
-          <div className="px-5">
-            <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Workspace</p>
-            <nav className="mt-3 space-y-1.5">
-              {navigation.map((item, index) => {
-                const isDashboardRoot = item.href === '/dashboard'
-                const isActive = isDashboardRoot
-                  ? pathname === '/dashboard'
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`)
-                const Icon = item.icon
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    onClick={() => setSidebarOpen(false)}
-                    style={{ animationDelay: `${index * 45}ms` }}
-                    className={cn(
-                      'animate-enter flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200',
-                      isActive
-                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-amber-200'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                    )}
-                  >
-                    <Icon className="w-4 h-4" />
-                    {item.name}
-                  </Link>
-                )
-              })}
-            </nav>
-          </div>
-
-          <div className="mt-auto px-6 pb-6 pt-4">
-            <div className="border-t border-slate-100 mx-2 mb-4" />
-            <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-full bg-white border border-orange-300 flex items-center justify-center text-sm font-semibold text-slate-900">
-                  {currentUsername.charAt(0).toUpperCase() || 'U'}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-800 truncate">{currentUsername}</p>
-                  <p className="text-xs text-slate-500">
-                    {currentUserRole === 'ADMIN' ? 'Administrator' : 'Student'}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-white"
-                title="Logout"
-                aria-label="Logout"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      <div className="lg:ml-[290px] min-h-screen">
-        <main className="px-4 pt-16 pb-6 lg:px-10 lg:pt-8 lg:pb-8">{children}</main>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.main
+            key={pathname}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25 }}
+            className="mx-auto max-w-[1600px] px-4 py-6 lg:px-8"
+          >
+            {children}
+          </motion.main>
+        </AnimatePresence>
       </div>
     </div>
   )

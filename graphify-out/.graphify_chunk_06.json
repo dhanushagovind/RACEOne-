@@ -1,0 +1,692 @@
+{
+  "nodes": [
+    {
+      "id": "page:dashboard/publication",
+      "kind": "page",
+      "label": "PublicationPage",
+      "source_file": "src/app/dashboard/publication/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "component:StudentCapstoneManager",
+      "kind": "component",
+      "label": "StudentCapstoneManager",
+      "source_file": "src/app/dashboard/publication/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "page:dashboard/reviews",
+      "kind": "page",
+      "label": "ReviewsPage",
+      "source_file": "src/app/dashboard/reviews/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "page:dashboard/reviews/[id]",
+      "kind": "page",
+      "label": "ReviewDetailPage",
+      "source_file": "src/app/dashboard/reviews/[id]/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "page:dashboard/ria",
+      "kind": "page",
+      "label": "DashboardRiaPage",
+      "source_file": "src/app/dashboard/ria/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "page:dashboard/settings",
+      "kind": "page",
+      "label": "SettingsPage",
+      "source_file": "src/app/dashboard/settings/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "page:dashboard/students",
+      "kind": "page",
+      "label": "StudentsPage",
+      "source_file": "src/app/dashboard/students/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "page:dashboard/students/[id]",
+      "kind": "page",
+      "label": "StudentDetailPage",
+      "source_file": "src/app/dashboard/students/[id]/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "page:login",
+      "kind": "page",
+      "label": "LoginPage",
+      "source_file": "src/app/login/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "page:ria",
+      "kind": "page",
+      "label": "RiaRedirectPage",
+      "source_file": "src/app/ria/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/admin/capstone1/submissions",
+      "kind": "api_endpoint",
+      "label": "Admin Capstone1 Submissions",
+      "source_file": "src/app/dashboard/reviews/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/admin/capstone1/submissions/{id}",
+      "kind": "api_endpoint",
+      "label": "Admin Submission Detail",
+      "source_file": "src/app/dashboard/reviews/[id]/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/admin/capstone1/submissions/{id}/decision",
+      "kind": "api_endpoint",
+      "label": "Admin Proposal Decision",
+      "source_file": "src/app/dashboard/reviews/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/admin/capstone1/submissions/{id}/workflow",
+      "kind": "api_endpoint",
+      "label": "Admin Workflow Update",
+      "source_file": "src/app/dashboard/reviews/[id]/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/admin/capstone1/submissions/{id}/milestones",
+      "kind": "api_endpoint",
+      "label": "Admin Milestone Toggle",
+      "source_file": "src/app/dashboard/reviews/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/caps/students",
+      "kind": "api_endpoint",
+      "label": "Capstone Students Query",
+      "source_file": "src/app/dashboard/students/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/caps/students/assign",
+      "kind": "api_endpoint",
+      "label": "Student Batch Assignment",
+      "source_file": "src/app/dashboard/students/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/users",
+      "kind": "api_endpoint",
+      "label": "User Management",
+      "source_file": "src/app/dashboard/settings/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/users/me/password",
+      "kind": "api_endpoint",
+      "label": "Password Change",
+      "source_file": "src/app/dashboard/settings/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/users/{id}",
+      "kind": "api_endpoint",
+      "label": "User Deletion",
+      "source_file": "src/app/dashboard/settings/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/auth/login",
+      "kind": "api_endpoint",
+      "label": "Login Endpoint",
+      "source_file": "src/app/login/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/auth/logout",
+      "kind": "api_endpoint",
+      "label": "Logout Endpoint",
+      "source_file": "src/app/login/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/students/{id}",
+      "kind": "api_endpoint",
+      "label": "Student Detail",
+      "source_file": "src/app/dashboard/students/[id]/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/coupons/{id}/actions",
+      "kind": "api_endpoint",
+      "label": "Coupon Actions",
+      "source_file": "src/app/dashboard/students/[id]/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "api:/api/coupons/{id}/email",
+      "kind": "api_endpoint",
+      "label": "Coupon Email",
+      "source_file": "src/app/dashboard/students/[id]/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "route:/dashboard/ria",
+      "kind": "route",
+      "label": "Dashboard RIA Route",
+      "source_file": "src/app/ria/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "state:capstone_lifecycle",
+      "kind": "domain_state_machine",
+      "label": "Capstone Lifecycle",
+      "source_file": "src/app/dashboard/reviews/[id]/page.tsx",
+      "extraction": "INFERRED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "state:proposal_decision_requires_comment",
+      "kind": "business_rule",
+      "label": "Comment required for rejected/changes_requested",
+      "source_file": "src/app/dashboard/reviews/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "state:capstone2_changes_requires_comment",
+      "kind": "business_rule",
+      "label": "CAPSTONE2 changes_requested requires comment",
+      "source_file": "src/app/dashboard/reviews/[id]/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "state:single_session_login_constraint",
+      "kind": "business_rule",
+      "label": "ALREADY_AUTHENTICATED requires logout before re-login",
+      "source_file": "src/app/login/page.tsx",
+      "extraction": "INFERRED",
+      "confidence_score": 0.97
+    },
+    {
+      "id": "state:rbac_admin_user_management",
+      "kind": "access_rule",
+      "label": "Only admins can manage users",
+      "source_file": "src/app/dashboard/settings/page.tsx",
+      "extraction": "INFERRED",
+      "confidence_score": 0.96
+    },
+    {
+      "id": "state:coupon_fsm",
+      "kind": "domain_state_machine",
+      "label": "Coupon Status FSM",
+      "source_file": "src/types/index.ts",
+      "extraction": "INFERRED",
+      "confidence_score": 0.94
+    },
+    {
+      "id": "state:ria_backend_not_connected",
+      "kind": "runtime_constraint",
+      "label": "RIA chat backend intentionally not wired",
+      "source_file": "src/app/dashboard/ria/page.tsx",
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "ambiguous:publication_unlock_trigger",
+      "kind": "unknown_transition",
+      "label": "Exact server trigger for publication unlock",
+      "source_file": "src/app/dashboard/reviews/[id]/page.tsx",
+      "extraction": "AMBIGUOUS",
+      "confidence_score": 0.62
+    },
+    {
+      "id": "ambiguous:proposal_to_cap2_unlock_source",
+      "kind": "unknown_transition",
+      "label": "Whether proposal approval alone unlocks capstone2 or requires extra admin action",
+      "source_file": "src/app/dashboard/reviews/[id]/page.tsx",
+      "extraction": "AMBIGUOUS",
+      "confidence_score": 0.64
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "page:dashboard/publication",
+      "to": "component:StudentCapstoneManager",
+      "relation": "renders_with_prop",
+      "metadata": {
+        "phase": "PUBLICATION"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e2",
+      "from": "page:dashboard/reviews",
+      "to": "api:/api/admin/capstone1/submissions",
+      "relation": "reads",
+      "metadata": {
+        "query": ["search"]
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e3",
+      "from": "page:dashboard/reviews",
+      "to": "api:/api/admin/capstone1/submissions/{id}/decision",
+      "relation": "writes",
+      "metadata": {
+        "method": "POST",
+        "payload_keys": ["decision", "comment"]
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e4",
+      "from": "state:proposal_decision_requires_comment",
+      "to": "api:/api/admin/capstone1/submissions/{id}/decision",
+      "relation": "validates_before_write",
+      "metadata": {
+        "applies_when": ["REJECTED", "CHANGES_REQUESTED"]
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e5",
+      "from": "page:dashboard/reviews",
+      "to": "api:/api/admin/capstone1/submissions/{id}/workflow",
+      "relation": "writes",
+      "metadata": {
+        "method": "PATCH",
+        "payload_keys": ["mentorName", "mentorPhone", "mentorLinkedin", "mentorTeam", "vivaScheduledAt", "vivaNotes", "capstone2Comment", "capstone2Status"]
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e6",
+      "from": "page:dashboard/reviews",
+      "to": "api:/api/admin/capstone1/submissions/{id}/milestones",
+      "relation": "writes",
+      "metadata": {
+        "method": "POST",
+        "payload_keys": ["milestoneId", "completed"]
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e7",
+      "from": "page:dashboard/reviews",
+      "to": "page:dashboard/reviews/[id]",
+      "relation": "navigates_to",
+      "metadata": {
+        "route_pattern": "/dashboard/reviews/{submissionId}"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e8",
+      "from": "page:dashboard/reviews/[id]",
+      "to": "api:/api/admin/capstone1/submissions/{id}",
+      "relation": "reads",
+      "metadata": {
+        "method": "GET"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e9",
+      "from": "page:dashboard/reviews/[id]",
+      "to": "api:/api/admin/capstone1/submissions/{id}/decision",
+      "relation": "writes",
+      "metadata": {
+        "method": "POST"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e10",
+      "from": "page:dashboard/reviews/[id]",
+      "to": "api:/api/admin/capstone1/submissions/{id}/workflow",
+      "relation": "writes",
+      "metadata": {
+        "method": "PATCH"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e11",
+      "from": "page:dashboard/reviews/[id]",
+      "to": "api:/api/admin/capstone1/submissions/{id}/milestones",
+      "relation": "writes",
+      "metadata": {
+        "method": "POST"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e12",
+      "from": "state:capstone2_changes_requires_comment",
+      "to": "api:/api/admin/capstone1/submissions/{id}/workflow",
+      "relation": "validates_before_write",
+      "metadata": {
+        "field": "capstone2Status",
+        "value": "CHANGES_REQUESTED"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e13",
+      "from": "page:dashboard/reviews/[id]",
+      "to": "page:dashboard/ria",
+      "relation": "navigates_to",
+      "metadata": {
+        "trigger": "VIVA step helper CTA"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 0.99
+    },
+    {
+      "id": "e14",
+      "from": "page:dashboard/students",
+      "to": "api:/api/caps/students",
+      "relation": "reads",
+      "metadata": {
+        "query": ["search"]
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e15",
+      "from": "page:dashboard/students",
+      "to": "api:/api/caps/students/assign",
+      "relation": "writes",
+      "metadata": {
+        "method": "POST",
+        "payload_keys": ["studentId", "batchId"]
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e16",
+      "from": "page:dashboard/students/[id]",
+      "to": "api:/api/students/{id}",
+      "relation": "reads",
+      "metadata": {
+        "expands": ["coupons"]
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e17",
+      "from": "page:dashboard/students/[id]",
+      "to": "api:/api/coupons/{id}/actions",
+      "relation": "writes",
+      "metadata": {
+        "method": "POST",
+        "supported_actions": ["distribute", "use", "undo"]
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e18",
+      "from": "page:dashboard/students/[id]",
+      "to": "api:/api/coupons/{id}/email",
+      "relation": "writes",
+      "metadata": {
+        "method": "POST",
+        "guard": "distributedCoupon must exist"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e19",
+      "from": "page:dashboard/settings",
+      "to": "api:/api/users",
+      "relation": "reads_and_writes",
+      "metadata": {
+        "methods": ["GET", "POST"],
+        "role_scope": "ADMIN implied by 403 gate"
+      },
+      "extraction": "INFERRED",
+      "confidence_score": 0.97
+    },
+    {
+      "id": "e20",
+      "from": "page:dashboard/settings",
+      "to": "api:/api/users/me/password",
+      "relation": "writes",
+      "metadata": {
+        "method": "POST"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e21",
+      "from": "page:dashboard/settings",
+      "to": "api:/api/users/{id}",
+      "relation": "writes",
+      "metadata": {
+        "method": "DELETE",
+        "client_guard": "cannot delete ADMIN role users"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e22",
+      "from": "state:rbac_admin_user_management",
+      "to": "page:dashboard/settings",
+      "relation": "gates_ui_surface",
+      "metadata": {
+        "signal": "GET /api/users returns 403 => hide user management"
+      },
+      "extraction": "INFERRED",
+      "confidence_score": 0.96
+    },
+    {
+      "id": "e23",
+      "from": "page:login",
+      "to": "api:/api/auth/login",
+      "relation": "writes",
+      "metadata": {
+        "method": "POST",
+        "on_success": ["router.push(redirect)", "router.refresh()"]
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e24",
+      "from": "page:login",
+      "to": "api:/api/auth/logout",
+      "relation": "writes",
+      "metadata": {
+        "method": "POST",
+        "trigger": "ALREADY_AUTHENTICATED recovery"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e25",
+      "from": "state:single_session_login_constraint",
+      "to": "page:login",
+      "relation": "modulates_error_recovery_flow",
+      "metadata": {
+        "error_code": "ALREADY_AUTHENTICATED"
+      },
+      "extraction": "INFERRED",
+      "confidence_score": 0.97
+    },
+    {
+      "id": "e26",
+      "from": "page:ria",
+      "to": "route:/dashboard/ria",
+      "relation": "redirects_to",
+      "metadata": {
+        "type": "server_redirect"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e27",
+      "from": "page:dashboard/ria",
+      "to": "state:ria_backend_not_connected",
+      "relation": "exposes_stubbed_behavior",
+      "metadata": {
+        "placeholder_next_step": "POST /api/ria/chat"
+      },
+      "extraction": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "id": "e28",
+      "from": "state:coupon_fsm",
+      "to": "api:/api/coupons/{id}/actions",
+      "relation": "implemented_via",
+      "metadata": {
+        "action_paths": ["distribute", "use", "undo"],
+        "state_literals": ["UNUSED", "DISTRIBUTED", "USED", "EXPIRED"]
+      },
+      "extraction": "INFERRED",
+      "confidence_score": 0.95
+    },
+    {
+      "id": "e29",
+      "from": "state:capstone_lifecycle",
+      "to": "api:/api/admin/capstone1/submissions/{id}/workflow",
+      "relation": "state_mutations_routed_through",
+      "metadata": {
+        "mutations": ["mentor assignment", "capstone2 decision", "viva schedule", "viva notes"]
+      },
+      "extraction": "INFERRED",
+      "confidence_score": 0.96
+    },
+    {
+      "id": "e30",
+      "from": "ambiguous:publication_unlock_trigger",
+      "to": "state:capstone_lifecycle",
+      "relation": "unknown_guard_in",
+      "metadata": {
+        "observed_client_rule": "publicationLocked = pipeline.publication !== UNLOCKED"
+      },
+      "extraction": "AMBIGUOUS",
+      "confidence_score": 0.62
+    },
+    {
+      "id": "e31",
+      "from": "ambiguous:proposal_to_cap2_unlock_source",
+      "to": "state:capstone_lifecycle",
+      "relation": "unknown_transition_in",
+      "metadata": {
+        "observed_signals": ["cap2Locked from pipeline.capstone2", "proposalAccepted from reviewStatus"]
+      },
+      "extraction": "AMBIGUOUS",
+      "confidence_score": 0.64
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "h1",
+      "relation": "capstone_admin_lifecycle_orchestration",
+      "nodes": [
+        "page:dashboard/reviews",
+        "page:dashboard/reviews/[id]",
+        "state:capstone_lifecycle",
+        "api:/api/admin/capstone1/submissions/{id}/decision",
+        "api:/api/admin/capstone1/submissions/{id}/workflow",
+        "api:/api/admin/capstone1/submissions/{id}/milestones"
+      ],
+      "metadata": {
+        "ordered_stages": ["PROPOSAL", "MENTOR", "REPORT_PPT", "VIVA"],
+        "ui_and_api_coupling": "strong"
+      },
+      "extraction": "INFERRED",
+      "confidence_score": 0.97
+    },
+    {
+      "id": "h2",
+      "relation": "auth_and_session_recovery",
+      "nodes": [
+        "page:login",
+        "api:/api/auth/login",
+        "api:/api/auth/logout",
+        "state:single_session_login_constraint"
+      ],
+      "metadata": {
+        "recovery_pattern": "login error -> explicit logout -> retry login"
+      },
+      "extraction": "INFERRED",
+      "confidence_score": 0.96
+    },
+    {
+      "id": "h3",
+      "relation": "student_coupon_operations_surface",
+      "nodes": [
+        "page:dashboard/students/[id]",
+        "api:/api/students/{id}",
+        "api:/api/coupons/{id}/actions",
+        "api:/api/coupons/{id}/email",
+        "state:coupon_fsm"
+      ],
+      "metadata": {
+        "business_intent": "post-assignment coupon lifecycle management"
+      },
+      "extraction": "INFERRED",
+      "confidence_score": 0.95
+    }
+  ],
+  "input_tokens": 8120,
+  "output_tokens": 4010
+}

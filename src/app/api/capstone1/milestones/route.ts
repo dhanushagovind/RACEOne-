@@ -33,8 +33,8 @@ export async function POST(request: Request) {
       )
     }
 
-    const submission = (await prisma.capstoneSubmission.findUnique({
-      where: { user_id: session.id },
+    const submission = (await prisma.projectSubmission.findUnique({
+      where: { user_id_capstone_level: { user_id: session.id, capstone_level: 1 } },
     })) as any
 
     if (!submission) {
@@ -66,8 +66,8 @@ export async function POST(request: Request) {
       return item
     })
 
-    await prisma.capstoneSubmission.update({
-      where: { user_id: session.id },
+    await prisma.projectSubmission.update({
+      where: { user_id_capstone_level: { user_id: session.id, capstone_level: 1 } },
       data: {
         milestones_json: JSON.stringify(milestones),
       } as any,

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import prisma from '@/lib/db'
-import { createSessionToken, setSessionCookie, generateCsrfToken, setCsrfCookie } from '@/lib/auth'
+import { createSessionToken, setSessionCookie, generateCsrfToken, setCsrfCookie, getSession } from '@/lib/auth'
 import { verifyPassword } from '@/lib/password'
 import { isRateLimited, recordFailedAttempt, resetRateLimit } from '@/lib/rate-limit'
 import { logAction } from '@/lib/audit'
@@ -16,6 +16,24 @@ const loginSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
+    const existingSession = await getSession(request)
+    if (existingSession) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'ALREADY_AUTHENTICATED',
+          error: `Already logged in as ${existingSession.username} (${existingSession.role}). Please logout first to switch account.`,
+          data: {
+            currentSession: {
+              username: existingSession.username,
+              role: existingSession.role,
+            },
+          },
+        },
+        { status: 409 }
+      )
+    }
+
     const body = await request.json()
     
     // Validate input

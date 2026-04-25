@@ -1,4 +1,4 @@
-# RACE CAPS
+# RACEOne
 
 Capstone control platform for Admin and Student workflows.
 

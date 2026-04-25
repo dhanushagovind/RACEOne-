@@ -19,11 +19,14 @@ function LoginPageContent() {
   })
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [isLoggingOutCurrent, setIsLoggingOutCurrent] = useState(false)
+  const [mustLogoutFirst, setMustLogoutFirst] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrors({})
+    setMustLogoutFirst(false)
     setIsLoading(true)
 
     try {
@@ -40,6 +43,9 @@ function LoginPageContent() {
         router.push(redirect)
         router.refresh()
       } else {
+        if (data?.code === 'ALREADY_AUTHENTICATED') {
+          setMustLogoutFirst(true)
+        }
         setErrors({ general: data.error || 'Login failed' })
         addToast('error', data.error || 'Login failed')
       }
@@ -51,11 +57,30 @@ function LoginPageContent() {
     }
   }
 
+  const handleLogoutCurrentSession = async () => {
+    setIsLoggingOutCurrent(true)
+    try {
+      const response = await fetch('/api/auth/logout', { method: 'POST' })
+      const data = await response.json()
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Failed to logout current session')
+      }
+      setErrors({})
+      setMustLogoutFirst(false)
+      addToast('success', 'Logged out current session. You can sign in now.')
+      router.refresh()
+    } catch (error) {
+      addToast('error', error instanceof Error ? error.message : 'Failed to logout current session')
+    } finally {
+      setIsLoggingOutCurrent(false)
+    }
+  }
+
   return (
     <div className="min-h-screen relative flex items-center justify-center p-4 overflow-hidden">
       <Image
         src="https://files.reva.ac.in/uploads/album/1637408948_e322979f8a7ecde06b8d.jpg"
-        alt="RACE CAPS"
+        alt="RACEOne"
         fill
         priority
         className="object-cover"
@@ -68,9 +93,9 @@ function LoginPageContent() {
           {/* Logo */}
           <div className="text-center mb-6">
             <div className="inline-flex items-center justify-center w-14 h-14 bg-white/95 border border-white rounded-2xl mb-3 shadow-sm">
-              <Image src="/logo-icon.png" alt="RACE CAPS" width={34} height={34} priority />
+              <Image src="/logo-icon.png" alt="RACEOne" width={34} height={34} priority />
             </div>
-            <h1 className="text-[32px] leading-none font-bold text-slate-900">RACE CAPS</h1>
+            <h1 className="text-[32px] leading-none font-bold text-slate-900">RACEOne</h1>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -117,6 +142,19 @@ function LoginPageContent() {
             {errors.general && (
               <div className="p-3 bg-red-50/95 border border-red-200 rounded-xl">
                 <p className="text-sm text-red-600">{errors.general}</p>
+                {mustLogoutFirst && (
+                  <div className="mt-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      isLoading={isLoggingOutCurrent}
+                      onClick={handleLogoutCurrentSession}
+                    >
+                      Logout Current Session
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
 
@@ -132,7 +170,7 @@ function LoginPageContent() {
 
         {/* Footer */}
         <p className="text-center text-sm text-white/70 mt-6">
-          © {new Date().getFullYear()} RACE CAPS. All rights reserved.
+          © {new Date().getFullYear()} RACEOne. All rights reserved.
         </p>
       </div>
     </div>

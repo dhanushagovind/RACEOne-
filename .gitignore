@@ -59,3 +59,11 @@ Thumbs.db
 
 # Local SSL certs
 certs/
+
+
+.graphifyignore
+# .graphifyignore
+vendor/
+node_modules/
+dist/
+*.generated.py

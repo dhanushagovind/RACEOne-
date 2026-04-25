@@ -116,6 +116,27 @@ export default function RiaPage() {
             </p>
           </div>
         </section>
+        <section className="mt-2 animate-enter rounded-2xl border border-slate-200 bg-white px-4 py-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Capstone Process FAQ</p>
+          <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+              <p className="text-sm font-semibold text-slate-900">Proposal Submission</p>
+              <p className="mt-1 text-xs text-slate-600">Submit CAPSTONE 1 idea and wait for admin decision.</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+              <p className="text-sm font-semibold text-slate-900">Mentor Assigned</p>
+              <p className="mt-1 text-xs text-slate-600">Admin assigns mentor details after proposal approval.</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+              <p className="text-sm font-semibold text-slate-900">Report & PPT</p>
+              <p className="mt-1 text-xs text-slate-600">Upload report/ppt/assets for CAPSTONE 2 review.</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+              <p className="text-sm font-semibold text-slate-900">Viva</p>
+              <p className="mt-1 text-xs text-slate-600">Admin schedules viva, then CAPSTONE closes.</p>
+            </div>
+          </div>
+        </section>
       </div>
       <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
         {messages.map((message) => {

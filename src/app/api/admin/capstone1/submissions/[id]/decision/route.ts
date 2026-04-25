@@ -39,7 +39,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       )
     }
 
-    const submission = await prisma.capstoneSubmission.findUnique({
+    const submission = await prisma.projectSubmission.findUnique({
       where: { id },
       select: { id: true, user_id: true, title: true },
     })
@@ -48,18 +48,19 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
       return NextResponse.json({ success: false, error: 'Submission not found' }, { status: 404 })
     }
 
-    await prisma.capstoneSubmission.update({
+    await prisma.projectSubmission.update({
       where: { id },
       data: {
         review_status: decision,
         reviewed_at: new Date(),
         reviewed_by_user_id: admin.id,
-      } as any,
+        current_phase: decision === 'APPROVED' ? 'CAPSTONE_2' : 'CAPSTONE_1',
+      },
     })
 
-    await (prisma as any).capstoneReviewComment.create({
+    await prisma.projectReviewComment.create({
       data: {
-        submission_id: submission.id,
+        project_id: submission.id,
         admin_user_id: admin.id,
         decision,
         comment: cleanComment || 'Approved',
