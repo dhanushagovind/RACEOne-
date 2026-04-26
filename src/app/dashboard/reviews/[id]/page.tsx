@@ -31,6 +31,9 @@ type SubmissionDetail = {
   abstract: string
   projectType: string
   raceProjectDomain: string | null
+  sponsorName: string | null
+  sponsorContact: string | null
+  sponsorReference: string | null
   reviewStatus: ReviewStatus
   user: {
     id: number
@@ -52,17 +55,28 @@ type SubmissionDetail = {
     capstone2: string
     publication: string
   }
+  capstone1Status: 'NOT_STARTED' | 'SUBMITTED' | 'APPROVED'
+  capstone1Assets: Array<{ id: string; kind: 'DOC' | 'PPT' | 'VIDEO'; name: string; size: number; uploadedAt: string }>
+  capstone1GithubLink: string
+  capstone1LiveLink: string
+  capstone1FinalStatus: 'NOT_STARTED' | 'SUBMITTED' | 'APPROVED'
+  capstone1FinalAssets: Array<{ id: string; kind: 'DOC' | 'PPT' | 'VIDEO'; name: string; size: number; uploadedAt: string }>
+  capstone1FinalGithubLink: string
+  capstone1FinalLiveLink: string
+  capstone1FinalSubmittedAt: string | null
+
   capstone2Status: 'NOT_STARTED' | 'SUBMITTED' | 'CHANGES_REQUESTED' | 'APPROVED'
   capstone2Comment: string
   capstone2GithubLink: string
   capstone2LiveLink: string
-  capstone2Assets: Array<{
-    id: string
-    kind: 'DOC' | 'PPT' | 'VIDEO'
-    name: string
-    size: number
-    uploadedAt: string
-  }>
+  capstone2Assets: Array<{ id: string; kind: 'DOC' | 'PPT' | 'VIDEO'; name: string; size: number; uploadedAt: string }>
+  capstone2FinalStatus: 'NOT_STARTED' | 'SUBMITTED' | 'CHANGES_REQUESTED' | 'APPROVED'
+  capstone2FinalComment: string
+  capstone2FinalGithubLink: string
+  capstone2FinalLiveLink: string
+  capstone2FinalAssets: Array<{ id: string; kind: 'DOC' | 'PPT' | 'VIDEO'; name: string; size: number; uploadedAt: string }>
+  capstone2FinalSubmittedAt: string | null
+
   mentor: {
     name: string
     phone: string
@@ -130,6 +144,7 @@ export default function ReviewDetailPage() {
 
   const [comment, setComment] = useState('')
   const [cap2Comment, setCap2Comment] = useState('')
+  const [finalComment, setFinalComment] = useState('')
   const [mentorName, setMentorName] = useState('')
   const [mentorPhone, setMentorPhone] = useState('')
   const [mentorLinkedin, setMentorLinkedin] = useState('')
@@ -144,13 +159,14 @@ export default function ReviewDetailPage() {
     if (!Number.isInteger(submissionId)) return
     setIsLoading(true)
     try {
-      const response = await fetch(`/api/admin/capstone1/submissions/${submissionId}`)
+      const response = await fetch(`/api/v1/admin/submissions/${submissionId}`)
       const data = await response.json()
       if (!response.ok || !data.success) throw new Error(data.error || 'Failed to load details')
       
       const payload = data.data as SubmissionDetail
       setDetail(payload)
-      setCap2Comment(payload.capstone2Comment || '')
+      setCap2Comment(payload.capstoneLevel === 1 ? '' : payload.capstone2Comment || '')
+      setFinalComment(payload.capstoneLevel === 1 ? '' : payload.capstone2FinalComment || '')
       setMentorName(payload.mentor.name || '')
       setMentorPhone(payload.mentor.phone || '')
       setMentorLinkedin(payload.mentor.linkedin || '')
@@ -160,8 +176,13 @@ export default function ReviewDetailPage() {
       
       // Auto-focus on active slide
       if (!payload.mentor.name && payload.reviewStatus === 'APPROVED') setCurrentSlide(1)
-      else if (payload.mentor.name && payload.capstone2Status !== 'APPROVED') setCurrentSlide(2)
-      else if (payload.capstone2Status === 'APPROVED') setCurrentSlide(3)
+      else if (payload.mentor.name && payload.capstoneLevel === 1 && payload.capstone1Status !== 'APPROVED') setCurrentSlide(2)
+      else if (payload.mentor.name && payload.capstoneLevel === 2 && payload.capstone2Status !== 'APPROVED') setCurrentSlide(2)
+      else if (payload.mentor.name && !payload.viva.scheduledAt) setCurrentSlide(3)
+      else if (payload.viva.scheduledAt && payload.capstoneLevel === 1 && payload.capstone1FinalStatus !== 'APPROVED') setCurrentSlide(4)
+      else if (payload.viva.scheduledAt && payload.capstoneLevel === 2 && payload.capstone2FinalStatus !== 'APPROVED') setCurrentSlide(4)
+      else if (payload.capstoneLevel === 1 && payload.capstone1FinalStatus === 'APPROVED') setCurrentSlide(4)
+      else if (payload.capstoneLevel === 2 && payload.capstone2FinalStatus === 'APPROVED') setCurrentSlide(4)
       else setCurrentSlide(0)
 
     } catch (error) {
@@ -184,7 +205,7 @@ export default function ReviewDetailPage() {
     }
     setIsSaving(true)
     try {
-      const response = await fetch(`/api/admin/capstone1/submissions/${detail.id}/decision`, {
+      const response = await fetch(`/api/v1/admin/submissions/${detail.id}/decision`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ decision, comment: comment.trim() }),
@@ -205,7 +226,7 @@ export default function ReviewDetailPage() {
     if (!detail) return
     setIsSaving(true)
     try {
-      const response = await fetch(`/api/admin/capstone1/submissions/${detail.id}/workflow`, {
+      const response = await fetch(`/api/v1/admin/submissions/${detail.id}/workflow`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -239,19 +260,21 @@ export default function ReviewDetailPage() {
   // Derived states
   const isCap1Approved = detail.reviewStatus === 'APPROVED'
   const isMentorAssigned = Boolean(detail.mentor.name)
-  const isCap2Approved = detail.capstone2Status === 'APPROVED'
+  const isReportApproved = detail.capstoneLevel === 1 ? detail.capstone1Status === 'APPROVED' : detail.capstone2Status === 'APPROVED'
   const isVivaScheduled = Boolean(detail.viva.scheduledAt)
+  const isFinalDocsApproved = detail.capstoneLevel === 1 ? detail.capstone1FinalStatus === 'APPROVED' : detail.capstone2FinalStatus === 'APPROVED'
   
   const slides = [
     { key: 'proposal', label: '1. Proposal' },
     { key: 'mentor', label: '2. Mentor' },
-    { key: 'cap2', label: '3. Report & PPT' },
-    { key: 'viva', label: '4. Viva' }
+    { key: 'report', label: '3. Report & PPT' },
+    { key: 'viva', label: '4. Viva' },
+    { key: 'final', label: '5. Final Docs' }
   ]
 
-  const milestoneStates = [isCap1Approved, isMentorAssigned, isCap2Approved, isVivaScheduled]
+  const milestoneStates = [isCap1Approved, isMentorAssigned, isReportApproved, isVivaScheduled, isFinalDocsApproved]
   const completedMilestones = milestoneStates.filter(Boolean).length
-  const milestoneProgress = completedMilestones >= 4 ? 100 : (completedMilestones / 3) * 100
+  const milestoneProgress = completedMilestones >= 5 ? 100 : (completedMilestones / 4) * 100
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-20 overflow-visible px-2">
@@ -329,6 +352,15 @@ export default function ReviewDetailPage() {
                     <h3 className="text-lg font-bold text-gray-900 leading-tight">{detail.title}</h3>
                     <p className="text-sm text-gray-600 mt-2">{detail.projectType} • {detail.raceProjectDomain}</p>
                     <p className="text-sm text-gray-700 mt-4 leading-relaxed bg-gray-50 p-4 rounded-lg border border-gray-100">{detail.abstract}</p>
+                    
+                    {detail.projectType === 'SPONSORED' && detail.sponsorName && (
+                      <div className="mt-4 p-4 rounded-lg bg-blue-50 border border-blue-100">
+                        <p className="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2">Sponsor Details</p>
+                        <p className="text-sm text-gray-800 font-semibold">{detail.sponsorName}</p>
+                        {detail.sponsorContact && <p className="text-sm text-gray-600 mt-1">Contact: {detail.sponsorContact}</p>}
+                        {detail.sponsorReference && <p className="text-sm text-gray-600 mt-1 break-all">Reference: <a href={detail.sponsorReference} target="_blank" className="text-blue-500 hover:underline">{detail.sponsorReference}</a></p>}
+                      </div>
+                    )}
                     
                     {(detail.tags.length > 0 || detail.keywords.length > 0) && (
                       <div className="mt-4 flex flex-wrap gap-1">
@@ -427,27 +459,133 @@ export default function ReviewDetailPage() {
               </div>
             </div>
 
-            {/* Slide 3: Capstone 2 */}
+            {/* Slide 3: Report & PPT Review */}
             <div className="w-full flex-shrink-0 p-1">
-              <div className={`bg-white rounded-2xl border ${!isMentorAssigned ? 'border-gray-100 bg-gray-50/50' : isCap2Approved ? 'border-gray-200 opacity-80' : 'border-purple-300 shadow-md ring-4 ring-purple-50'} p-6 transition-all h-full`}>
-                <SectionHeading num={3} title={`Capstone ${detail.capstoneLevel}: Report & PPT`} isLocked={!isMentorAssigned} isCompleted={isCap2Approved} />
+              <div className={`bg-white rounded-2xl border ${!isMentorAssigned ? 'border-gray-100 bg-gray-50/50' : isReportApproved ? 'border-gray-200 opacity-80' : 'border-amber-300 shadow-md ring-4 ring-amber-50'} p-6 transition-all h-full`}>
+                <SectionHeading num={3} title="Report & PPT Review" isLocked={!isMentorAssigned} isCompleted={isReportApproved} />
                 
                 {!isMentorAssigned ? (
                   <div className="flex flex-col items-center justify-center py-10 text-gray-400">
                     <Lock className="w-10 h-10 mb-3 text-gray-300" />
-                    <p className="text-sm text-gray-500">Assign a mentor to unlock Capstone 2 review.</p>
+                    <p className="text-sm text-gray-500">Assign Mentor to unlock Pre-Viva review.</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                       <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Student Uploads</p>
-                      {detail.capstone2Assets.length === 0 ? (
+                      {(detail.capstoneLevel === 1 ? detail.capstone1Assets : detail.capstone2Assets).length === 0 ? (
                         <div className="p-6 border-2 border-dashed border-gray-200 rounded-xl text-center">
                           <p className="text-sm text-gray-500">Student has not uploaded any files yet.</p>
                         </div>
                       ) : (
                         <div className="space-y-2">
-                          {detail.capstone2Assets.map((asset) => (
+                          {(detail.capstoneLevel === 1 ? detail.capstone1Assets : detail.capstone2Assets).map((asset) => (
+                            <div key={asset.id} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg bg-gray-50">
+                              <div className="flex items-center gap-3">
+                                <FileUp className="w-5 h-5 text-amber-500" />
+                                <div>
+                                  <p className="text-sm font-semibold text-gray-800 line-clamp-1">{asset.name}</p>
+                                  <p className="text-xs text-gray-500">{asset.kind} • {Math.round(asset.size/1024)} KB</p>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="mt-4 space-y-2">
+                        {(detail.capstoneLevel === 1 ? detail.capstone1GithubLink : detail.capstone2GithubLink) && (
+                          <a href={detail.capstoneLevel === 1 ? detail.capstone1GithubLink : detail.capstone2GithubLink} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-blue-600 hover:underline">
+                            <ExternalLink className="w-4 h-4" /> GitHub Repository
+                          </a>
+                        )}
+                        {(detail.capstoneLevel === 1 ? detail.capstone1LiveLink : detail.capstone2LiveLink) && (
+                          <a href={detail.capstoneLevel === 1 ? detail.capstone1LiveLink : detail.capstone2LiveLink} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-blue-600 hover:underline">
+                            <ExternalLink className="w-4 h-4" /> Live Project Link
+                          </a>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col">
+                      <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Admin Decision</p>
+                      <div className="bg-amber-50 border border-amber-100 p-4 rounded-xl flex-1 flex flex-col">
+                        <div className="mb-4">
+                          <span className="text-xs font-semibold px-2 py-1 bg-white border border-amber-200 text-amber-700 rounded-md">
+                              Status: {detail.capstoneLevel === 1 ? detail.capstone1Status : detail.capstone2Status.replace('_', ' ')}
+                          </span>
+                        </div>
+                        <textarea
+                          value={cap2Comment}
+                          onChange={(e) => setCap2Comment(e.target.value)}
+                          rows={4}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 outline-none flex-1 mb-3"
+                          placeholder="Feedback for Pre-Viva Report..."
+                        />
+                        {!isReportApproved && (
+                          <div className="flex items-center gap-2 mt-auto">
+                            <Button type="button" onClick={() => saveWorkflow({ reportStatus: 'APPROVED', reportComment: cap2Comment }, 'Report Approved')} isLoading={isSaving} className="flex-1 bg-emerald-600 hover:bg-emerald-700">Approve</Button>
+                            <Button type="button" variant="secondary" onClick={() => saveWorkflow({ reportStatus: 'CHANGES_REQUESTED', reportComment: cap2Comment }, 'Changes Requested')} isLoading={isSaving} className="flex-1">Changes Req.</Button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Slide 4: Viva */}
+            <div className="w-full flex-shrink-0 p-1">
+               <div className={`bg-white rounded-2xl border ${!isReportApproved ? 'border-gray-100 bg-gray-50/50' : 'border-indigo-300 shadow-md ring-4 ring-indigo-50'} p-6 transition-all h-full`}>
+                <SectionHeading num={4} title="Viva Scheduling & Closure" isLocked={!isReportApproved} isCompleted={Boolean(detail.viva.scheduledAt)} />
+                
+                {!isReportApproved ? (
+                  <div className="flex flex-col items-center justify-center py-10 text-gray-400">
+                    <Lock className="w-10 h-10 mb-3 text-gray-300" />
+                    <p className="text-sm text-gray-500">Approve Report & PPT to unlock Viva Scheduling.</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Viva Schedule</label>
+                      <input type="datetime-local" value={vivaScheduledAt} onChange={(e) => setVivaScheduledAt(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Admin Notes</label>
+                      <input value={vivaNotes} onChange={(e) => setVivaNotes(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" placeholder="Any remarks or links for the Viva" />
+                    </div>
+                    <div className="md:col-span-2 flex justify-end mt-2">
+                        <Button type="button" onClick={() => saveWorkflow({ vivaScheduledAt: vivaScheduledAt || null, vivaNotes }, 'Viva details saved')} isLoading={isSaving} className="bg-indigo-600 hover:bg-indigo-700 text-white">
+                          Save Viva Details
+                        </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Slide 5: Final Docs */}
+            <div className="w-full flex-shrink-0 p-1">
+              <div className={`bg-white rounded-2xl border ${!isVivaScheduled ? 'border-gray-100 bg-gray-50/50' : isFinalDocsApproved ? 'border-gray-200 opacity-80' : 'border-purple-300 shadow-md ring-4 ring-purple-50'} p-6 transition-all h-full`}>
+                <SectionHeading num={5} title={`Capstone ${detail.capstoneLevel}: Final Documents`} isLocked={!isVivaScheduled} isCompleted={isFinalDocsApproved} />
+                
+                {!isVivaScheduled ? (
+                  <div className="flex flex-col items-center justify-center py-10 text-gray-400">
+                    <Lock className="w-10 h-10 mb-3 text-gray-300" />
+                    <p className="text-sm text-gray-500">Schedule Viva to unlock final documents review.</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Student Uploads</p>
+                      {(detail.capstoneLevel === 1 ? detail.capstone1FinalAssets : detail.capstone2FinalAssets).length === 0 ? (
+                        <div className="p-6 border-2 border-dashed border-gray-200 rounded-xl text-center">
+                          <p className="text-sm text-gray-500">Student has not uploaded final documents yet.</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          {(detail.capstoneLevel === 1 ? detail.capstone1FinalAssets : detail.capstone2FinalAssets).map((asset) => (
                             <div key={asset.id} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg bg-gray-50">
                               <div className="flex items-center gap-3">
                                 <FileUp className="w-5 h-5 text-purple-500" />
@@ -462,14 +600,14 @@ export default function ReviewDetailPage() {
                       )}
 
                       <div className="mt-4 space-y-2">
-                        {detail.capstone2GithubLink && (
-                          <a href={detail.capstone2GithubLink} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-blue-600 hover:underline">
-                            <ExternalLink className="w-4 h-4" /> GitHub Repository
+                        {(detail.capstoneLevel === 1 ? detail.capstone1FinalGithubLink : detail.capstone2FinalGithubLink) && (
+                          <a href={detail.capstoneLevel === 1 ? detail.capstone1FinalGithubLink : detail.capstone2FinalGithubLink} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-blue-600 hover:underline">
+                            <ExternalLink className="w-4 h-4" /> Final GitHub Repository
                           </a>
                         )}
-                        {detail.capstone2LiveLink && (
-                          <a href={detail.capstone2LiveLink} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-blue-600 hover:underline">
-                            <ExternalLink className="w-4 h-4" /> Live Project Link
+                        {(detail.capstoneLevel === 1 ? detail.capstone1FinalLiveLink : detail.capstone2FinalLiveLink) && (
+                          <a href={detail.capstoneLevel === 1 ? detail.capstone1FinalLiveLink : detail.capstone2FinalLiveLink} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-blue-600 hover:underline">
+                            <ExternalLink className="w-4 h-4" /> Final Live Project Link
                           </a>
                         )}
                       </div>
@@ -480,53 +618,23 @@ export default function ReviewDetailPage() {
                       <div className="bg-purple-50 border border-purple-100 p-4 rounded-xl flex-1 flex flex-col">
                         <div className="mb-4">
                           <span className="text-xs font-semibold px-2 py-1 bg-white border border-purple-200 text-purple-700 rounded-md">
-                              Status: {detail.capstone2Status.replace('_', ' ')}
+                              Status: {detail.capstoneLevel === 1 ? detail.capstone1FinalStatus : detail.capstone2FinalStatus.replace('_', ' ')}
                           </span>
                         </div>
                         <textarea
-                          value={cap2Comment}
-                          onChange={(e) => setCap2Comment(e.target.value)}
+                          value={finalComment}
+                          onChange={(e) => setFinalComment(e.target.value)}
                           rows={4}
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 outline-none flex-1 mb-3"
-                          placeholder="Feedback for Capstone 2..."
+                          placeholder="Feedback for Final Docs..."
                         />
-                        {!isCap2Approved && (
+                        {!isFinalDocsApproved && (
                           <div className="flex items-center gap-2 mt-auto">
-                            <Button type="button" onClick={() => saveWorkflow({ capstone2Status: 'APPROVED', capstone2Comment: cap2Comment }, 'Capstone 2 Approved')} isLoading={isSaving} className="flex-1 bg-emerald-600 hover:bg-emerald-700">Approve</Button>
-                            <Button type="button" variant="secondary" onClick={() => saveWorkflow({ capstone2Status: 'CHANGES_REQUESTED', capstone2Comment: cap2Comment }, 'Changes Requested for Capstone 2')} isLoading={isSaving} className="flex-1">Changes Req.</Button>
+                            <Button type="button" onClick={() => saveWorkflow({ finalStatus: 'APPROVED', finalComment }, 'Final Documents Approved')} isLoading={isSaving} className="flex-1 bg-emerald-600 hover:bg-emerald-700">Approve</Button>
+                            <Button type="button" variant="secondary" onClick={() => saveWorkflow({ finalStatus: 'CHANGES_REQUESTED', finalComment }, 'Changes Requested')} isLoading={isSaving} className="flex-1">Changes Req.</Button>
                           </div>
                         )}
                       </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Slide 4: Viva */}
-            <div className="w-full flex-shrink-0 p-1">
-               <div className={`bg-white rounded-2xl border ${!isCap2Approved ? 'border-gray-100 bg-gray-50/50' : 'border-indigo-300 shadow-md ring-4 ring-indigo-50'} p-6 transition-all h-full`}>
-                <SectionHeading num={4} title="Viva & Closure" isLocked={!isCap2Approved} isCompleted={Boolean(detail.viva.scheduledAt)} />
-                
-                {!isCap2Approved ? (
-                  <div className="flex flex-col items-center justify-center py-10 text-gray-400">
-                    <Lock className="w-10 h-10 mb-3 text-gray-300" />
-                    <p className="text-sm text-gray-500">Approve Capstone 2 to unlock Viva Scheduling.</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Viva Schedule</label>
-                      <input type="datetime-local" value={vivaScheduledAt} onChange={(e) => setVivaScheduledAt(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Final Notes</label>
-                      <input value={vivaNotes} onChange={(e) => setVivaNotes(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" placeholder="Any final remarks for closure" />
-                    </div>
-                    <div className="md:col-span-2 flex justify-end mt-2">
-                        <Button type="button" onClick={() => saveWorkflow({ vivaScheduledAt: vivaScheduledAt || null, vivaNotes }, 'Viva details saved')} isLoading={isSaving} className="bg-indigo-600 hover:bg-indigo-700 text-white">
-                          Save Viva Details
-                        </Button>
                     </div>
                   </div>
                 )}

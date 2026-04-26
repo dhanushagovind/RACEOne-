@@ -13,53 +13,70 @@ type UserRow = {
   id: number
   username: string
   role: UserRole
-  created_at: string
+  createdAt: string
+}
+
+type Profile = {
+  id: number
+  username: string
+  role: UserRole
+  name: string | null
+  email: string | null
+  phone: string | null
+  batch?: { name: string } | null
 }
 
 export default function SettingsPage() {
   const router = useRouter()
   const { addToast } = useToast()
 
-  const [canManageUsers, setCanManageUsers] = useState<boolean | null>(null)
+  // Profile state
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [profileForm, setProfileForm] = useState({ name: '', email: '', phone: '' })
+  const [savingProfile, setSavingProfile] = useState(false)
+  const [loadingProfile, setLoadingProfile] = useState(true)
 
+  // Password state
+  const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '' })
+  const [changingPassword, setChangingPassword] = useState(false)
+
+  // User management state (admin only)
+  const [canManageUsers, setCanManageUsers] = useState<boolean | null>(null)
   const [users, setUsers] = useState<UserRow[]>([])
   const [loadingUsers, setLoadingUsers] = useState(false)
-
-  const [newUser, setNewUser] = useState({
-    username: '',
-    password: '',
-    role: 'STUDENT' as UserRole,
-  })
+  const [newUser, setNewUser] = useState({ username: '', password: '', role: 'STUDENT' as UserRole })
   const [creatingUser, setCreatingUser] = useState(false)
   const [deletingUserId, setDeletingUserId] = useState<number | null>(null)
 
-  const [passwordForm, setPasswordForm] = useState({
-    currentPassword: '',
-    newPassword: '',
-  })
-  const [changingPassword, setChangingPassword] = useState(false)
+  // Load current user profile
+  const loadProfile = async () => {
+    setLoadingProfile(true)
+    try {
+      const res = await fetch('/api/v1/me')
+      if (res.status === 401) { router.push('/login'); return }
+      const data = await res.json()
+      if (!res.ok || !data.success) throw new Error(data.error)
+      setProfile(data.data)
+      setProfileForm({
+        name: data.data.name || '',
+        email: data.data.email || '',
+        phone: data.data.phone || '',
+      })
+    } catch (e) {
+      addToast('error', e instanceof Error ? e.message : 'Failed to load profile')
+    } finally {
+      setLoadingProfile(false)
+    }
+  }
 
   const loadUsers = async () => {
     setLoadingUsers(true)
     try {
-      const res = await fetch('/api/users')
-      if (res.status === 403) {
-        setCanManageUsers(false)
-        setUsers([])
-        return
-      }
-
+      const res = await fetch('/api/v1/admin/users')
+      if (res.status === 403) { setCanManageUsers(false); setUsers([]); return }
+      if (res.status === 401) { addToast('error', 'Please login again'); router.push('/login'); return }
       const data = await res.json()
-
-      if (res.status === 401) {
-        addToast('error', 'Please login again')
-        router.push('/login')
-        return
-      }
-
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to load users')
-      }
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to load users')
       setCanManageUsers(true)
       setUsers(data.data || [])
     } catch (e) {
@@ -70,23 +87,64 @@ export default function SettingsPage() {
   }
 
   useEffect(() => {
+    loadProfile()
     loadUsers()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const saveProfile = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSavingProfile(true)
+    try {
+      const res = await fetch('/api/v1/me', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(profileForm),
+      })
+      const data = await res.json()
+      if (res.status === 401) { addToast('error', 'Please login again'); router.push('/login'); return }
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to save profile')
+      setProfile((prev) => prev ? { ...prev, ...data.data } : data.data)
+      addToast('success', 'Profile updated successfully')
+    } catch (e) {
+      addToast('error', e instanceof Error ? e.message : 'Failed to save profile')
+    } finally {
+      setSavingProfile(false)
+    }
+  }
+
+  const changePassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setChangingPassword(true)
+    try {
+      const res = await fetch('/api/v1/me/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(passwordForm),
+      })
+      const data = await res.json()
+      if (res.status === 401) { addToast('error', 'Please login again'); router.push('/login'); return }
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to change password')
+      addToast('success', 'Password updated')
+      setPasswordForm({ currentPassword: '', newPassword: '' })
+    } catch (e) {
+      addToast('error', e instanceof Error ? e.message : 'Failed to change password')
+    } finally {
+      setChangingPassword(false)
+    }
+  }
 
   const createUser = async (e: React.FormEvent) => {
     e.preventDefault()
     setCreatingUser(true)
     try {
-      const res = await fetch('/api/users', {
+      const res = await fetch('/api/v1/admin/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newUser),
       })
       const data = await res.json()
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to create user')
-      }
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to create user')
       addToast('success', 'User created')
       setNewUser({ username: '', password: '', role: 'STUDENT' })
       await loadUsers()
@@ -97,54 +155,15 @@ export default function SettingsPage() {
     }
   }
 
-  const changePassword = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setChangingPassword(true)
-    try {
-      const res = await fetch('/api/users/me/password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(passwordForm),
-      })
-      const data = await res.json()
-      if (res.status === 401) {
-        addToast('error', 'Please login again')
-        router.push('/login')
-        return
-      }
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to change password')
-      }
-      addToast('success', 'Password updated')
-      setPasswordForm({ currentPassword: '', newPassword: '' })
-    } catch (e) {
-      addToast('error', e instanceof Error ? e.message : 'Failed to change password')
-    } finally {
-      setChangingPassword(false)
-    }
-  }
-
   const deleteUser = async (user: UserRow) => {
     const confirmed = window.confirm(`Delete user "${user.username}"? This action cannot be undone.`)
     if (!confirmed) return
-
     setDeletingUserId(user.id)
     try {
-      const res = await fetch(`/api/users/${user.id}`, {
-        method: 'DELETE',
-      })
+      const res = await fetch(`/api/v1/admin/users/${user.id}`, { method: 'DELETE' })
       const data = await res.json()
-
-      if (res.status === 401) {
-        addToast('error', 'Please login again')
-        router.push('/login')
-        return
-      }
-
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to delete user')
-      }
-
+      if (res.status === 401) { addToast('error', 'Please login again'); router.push('/login'); return }
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to delete user')
       addToast('success', 'User deleted')
       await loadUsers()
     } catch (e) {
@@ -155,17 +174,75 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+        <h1 className="text-2xl font-bold text-gray-900">Profile & Settings</h1>
+        <p className="text-sm text-gray-500 mt-1">Manage your personal info and account security.</p>
       </div>
 
+      {/* Profile Info */}
+      <Card>
+        <CardHeader className="border-b-0 bg-white">
+          <div className="flex items-center gap-3">
+            {loadingProfile ? (
+              <div className="h-12 w-12 rounded-full bg-slate-100 animate-pulse" />
+            ) : (
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-orange-200 bg-orange-50 text-lg font-bold text-orange-600">
+                {(profile?.name || profile?.username || '?').slice(0, 1).toUpperCase()}
+              </div>
+            )}
+            <div>
+              <CardTitle>{loadingProfile ? 'Loading...' : (profile?.name || profile?.username)}</CardTitle>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {profile?.role} {profile?.batch ? `· ${profile.batch.name}` : ''}
+              </p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={saveProfile} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Input
+                label="Full Name"
+                value={profileForm.name}
+                onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                placeholder="Enter your full name"
+              />
+              <Input
+                label="Email Address"
+                type="email"
+                value={profileForm.email}
+                onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
+                placeholder="your@email.com"
+              />
+              <Input
+                label="Phone Number"
+                value={profileForm.phone}
+                onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
+                placeholder="+91 9876543210"
+              />
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                <p className="h-10 flex items-center px-3 border border-gray-200 rounded-lg bg-gray-50 text-sm text-gray-500">
+                  {profile?.username || '—'}
+                </p>
+                <p className="text-xs text-gray-400 mt-1">Username cannot be changed.</p>
+              </div>
+            </div>
+            <Button type="submit" isLoading={savingProfile}>
+              Save Profile
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* Change Password */}
       <Card>
         <CardHeader className="border-b-0 bg-white">
           <CardTitle>Change Password</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={changePassword} className="space-y-4">
+          <form onSubmit={changePassword} className="space-y-4 max-w-sm">
             <Input
               label="Current password"
               type="password"
@@ -181,7 +258,6 @@ export default function SettingsPage() {
               required
               helperText="Minimum 8 characters"
             />
-
             <Button type="submit" isLoading={changingPassword}>
               Update Password
             </Button>
@@ -189,11 +265,12 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
+      {/* User Management (Admin only) */}
       {canManageUsers !== false && (
         <Card>
           <CardHeader className="border-b-0 bg-white">
             <div className="flex items-center justify-between">
-              <CardTitle>Users</CardTitle>
+              <CardTitle>User Management</CardTitle>
               <Button type="button" variant="secondary" onClick={loadUsers} isLoading={loadingUsers}>
                 Refresh
               </Button>
@@ -248,7 +325,7 @@ export default function SettingsPage() {
                       <td className="px-4 py-3 text-gray-900">{u.username}</td>
                       <td className="px-4 py-3 text-gray-700">{u.role}</td>
                       <td className="px-4 py-3 text-gray-700">
-                        {new Date(u.created_at).toLocaleDateString()}
+                        {new Date(u.createdAt).toLocaleDateString()}
                       </td>
                       <td className="px-4 py-3">
                         <Button

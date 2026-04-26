@@ -34,7 +34,7 @@ async function main() {
     },
     create: {
       username: 'admin',
-      password_hash: adminPasswordHash,
+      passwordHash: adminPasswordHash,
       role: 'ADMIN',
     },
   })
@@ -43,13 +43,13 @@ async function main() {
     where: { username: 'student1' },
     update: {
       role: 'STUDENT',
-      batch_id: sampleBatch.id,
+      batchId: sampleBatch.id,
     },
     create: {
       username: 'student1',
-      password_hash: studentPasswordHash,
+      passwordHash: studentPasswordHash,
       role: 'STUDENT',
-      batch_id: sampleBatch.id,
+      batchId: sampleBatch.id,
     },
   })
 
@@ -69,17 +69,17 @@ async function main() {
         },
         update: {
           abstract: project.abstract,
-          tags_json: JSON.stringify(project.tags),
-          keywords_json: JSON.stringify(project.keywords),
-          is_active: true,
+          tagsJson: JSON.stringify(project.tags),
+          keywordsJson: JSON.stringify(project.keywords),
+          isActive: true,
         },
         create: {
           domain,
           title: project.title,
           abstract: project.abstract,
-          tags_json: JSON.stringify(project.tags),
-          keywords_json: JSON.stringify(project.keywords),
-          is_active: true,
+          tagsJson: JSON.stringify(project.tags),
+          keywordsJson: JSON.stringify(project.keywords),
+          isActive: true,
         },
       })
     }
@@ -91,10 +91,10 @@ async function main() {
   // Create audit log entry
   await prisma.auditLog.create({
     data: {
-      user_id: admin.id,
+      userId: admin.id,
       action: 'SEED',
-      entity_type: 'DATABASE',
-      metadata_json: JSON.stringify({ 
+      entityType: 'DATABASE',
+      metadataJson: JSON.stringify({ 
         message: 'Initial database seed completed',
         created_admin: admin.id,
         created_student: student.id,

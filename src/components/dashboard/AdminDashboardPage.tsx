@@ -33,7 +33,7 @@ export function AdminDashboardPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const response = await fetch('/api/admin/capstone1/submissions')
+        const response = await fetch('/api/v1/admin/submissions')
         const data = await response.json()
         if (response.ok && data?.success && Array.isArray(data.data)) {
           setRows(data.data)

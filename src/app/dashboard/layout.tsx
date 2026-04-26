@@ -36,6 +36,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/dashboard/faq': 'FAQ & Guidelines',
   '/dashboard/leaderboard': 'Leaderboard',
   '/dashboard/settings': 'Settings',
+  '/dashboard/profile': 'My Profile',
 }
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
@@ -51,7 +52,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   useEffect(() => {
     const loadCurrentUser = async () => {
       try {
-        const response = await fetch('/api/auth/me')
+        const response = await fetch('/api/v1/auth/session')
         const data = await response.json()
 
         if (response.ok && data.success && data.data) {
@@ -73,7 +74,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const loadNotifications = async (role: UserRole) => {
     try {
       if (role === 'ADMIN') {
-        const response = await fetch('/api/admin/capstone1/submissions')
+        const response = await fetch('/api/v1/admin/submissions')
         const data = await response.json()
         if (response.ok && data?.success && Array.isArray(data.data)) {
           const items = data.data.slice(0, 6).map((row: {
@@ -94,7 +95,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         return
       }
 
-      const response = await fetch('/api/capstone1/submission')
+      const response = await fetch('/api/v1/me/capstones/1')
       const data = await response.json()
       if (response.ok && data?.success && data?.data) {
         const submission = data.data
@@ -188,7 +189,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         : []),
       { label: 'RIA', href: '/dashboard/ria', icon: Bot },
       { label: 'FAQ', href: '/dashboard/faq', icon: CircleHelp },
-      { label: 'Settings', href: '/dashboard/settings', icon: Settings },
     ]
 
     return baseItems
@@ -206,7 +206,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   const handleLogout = async () => {
     try {
-      const response = await fetch('/api/auth/logout', { method: 'POST' })
+      const response = await fetch('/api/v1/auth/logout', { method: 'POST' })
       if (response.ok) {
         addToast('success', 'Logged out successfully')
         router.push('/login')

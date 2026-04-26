@@ -145,7 +145,18 @@ export default function RiaPage() {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
+  const dropdownRef = useRef<HTMLDivElement | null>(null)
   const [isAutoScrollEnabled, setIsAutoScrollEnabled] = useState(true)
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsDropdownOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
   const handleScroll = () => {
     const container = scrollContainerRef.current
@@ -237,7 +248,7 @@ export default function RiaPage() {
     setIsStreaming(true)
 
     try {
-      const res = await fetch('/api/ria/chat', {
+      const res = await fetch('/api/v1/ria/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -354,7 +365,7 @@ export default function RiaPage() {
               RIA · RACE Intelligence Assistant
             </p>
           </div>
-          <div className="flex items-center gap-2 relative">
+          <div ref={dropdownRef} className="flex items-center gap-2 relative">
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               className="bg-white border border-indigo-200 text-indigo-700 text-[11px] rounded-lg px-2.5 py-1.5 outline-none focus:ring-2 focus:ring-indigo-500 font-medium cursor-pointer flex items-center justify-between min-w-[190px]"
@@ -366,30 +377,24 @@ export default function RiaPage() {
             </button>
 
             {isDropdownOpen && (
-              <>
-                <div 
-                  className="fixed inset-0 z-10" 
-                  onClick={() => setIsDropdownOpen(false)} 
-                />
-                <div className="absolute top-full right-0 mt-1.5 w-[240px] bg-white border border-indigo-100 rounded-xl shadow-xl z-20 overflow-hidden">
-                  <div className="max-h-[320px] overflow-y-auto py-1.5">
-                    {AVAILABLE_MODELS.map((m) => (
-                      <button
-                        key={m}
-                        onClick={() => {
-                          setSelectedModel(m)
-                          setIsDropdownOpen(false)
-                        }}
-                        className={`w-full text-left px-3.5 py-2 text-[11px] hover:bg-indigo-50 transition-colors ${
-                          selectedModel === m ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600'
-                        }`}
-                      >
-                        {m}
-                      </button>
-                    ))}
-                  </div>
+              <div className="absolute top-full right-0 mt-1.5 w-[240px] bg-white border border-indigo-100 rounded-xl shadow-xl z-20 overflow-hidden">
+                <div className="max-h-[320px] overflow-y-auto py-1.5">
+                  {AVAILABLE_MODELS.map((m) => (
+                    <button
+                      key={m}
+                      onClick={() => {
+                        setSelectedModel(m)
+                        setIsDropdownOpen(false)
+                      }}
+                      className={`w-full text-left px-3.5 py-2 text-[11px] hover:bg-indigo-50 transition-colors ${
+                        selectedModel === m ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600'
+                      }`}
+                    >
+                      {m}
+                    </button>
+                  ))}
                 </div>
-              </>
+              </div>
             )}
           </div>
         </section>

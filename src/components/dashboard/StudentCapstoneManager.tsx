@@ -38,10 +38,13 @@ export type SubmissionPayload = {
   proposalAssets: Array<{ id: string; kind: 'DOC' | 'PPT' | 'VIDEO'; name: string; size: number }>
   reviewStatus: ReviewStatus
   reviewComments: Array<{ id: number; decision?: string; comment: string; createdAt: string; adminUsername: string }>
+  capstone1Status: 'NOT_STARTED' | 'SUBMITTED' | 'APPROVED'
+  capstone1GithubLink?: string
+  capstone1LiveLink?: string
   capstone2Status: 'NOT_STARTED' | 'SUBMITTED' | 'CHANGES_REQUESTED' | 'APPROVED'
   capstone2Comment: string
-  capstone2GithubLink: string
-  capstone2LiveLink: string
+  capstone2GithubLink?: string
+  capstone2LiveLink?: string
   capstone2Assets: Array<{ id: string; kind: 'DOC' | 'PPT' | 'VIDEO'; name: string; size: number }>
   mentor: { name: string; phone: string; linkedin: string; team: string }
   viva: { scheduledAt: string | null; notes: string }
@@ -87,6 +90,8 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
   // Capstone 1 State
   const [projectType, setProjectType] = useState<ProjectType>('OTHERS')
   const [sponsorName, setSponsorName] = useState('')
+  const [sponsorContact, setSponsorContact] = useState('')
+  const [sponsorReference, setSponsorReference] = useState('')
   const [title, setTitle] = useState('')
   const [abstract, setAbstract] = useState('')
   const [cap1Proposal, setCap1Proposal] = useState<File | null>(null)
@@ -96,7 +101,13 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
   const [raceDomain, setRaceDomain] = useState<RaceDomain>('Artificial Intelligence')
   const [raceTitle, setRaceTitle] = useState('')
 
-  // Capstone 2 State
+  // Pre-Viva Report State
+  const [reportDoc, setReportDoc] = useState<File | null>(null)
+  const [reportPpt, setReportPpt] = useState<File | null>(null)
+  const [reportGithubLink, setReportGithubLink] = useState('')
+  const [reportLiveLink, setReportLiveLink] = useState('')
+
+  // Final Docs State (Capstone 1 or 2)
   const [cap2GithubLink, setCap2GithubLink] = useState('')
   const [cap2LiveLink, setCap2LiveLink] = useState('')
   const [cap2Report, setCap2Report] = useState<File | null>(null)
@@ -113,7 +124,7 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
   const fetchSubmission = async () => {
     setLoading(true)
     try {
-      const response = await fetch(`/api/capstone1/submission?level=${level}`)
+      const response = await fetch(`/api/v1/me/capstones/${level}`)
       const data = await response.json()
       if (response.ok && data?.success) {
         setSubmission(data.data)
@@ -127,7 +138,7 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
 
   const fetchRaceProjects = async (domain: RaceDomain) => {
     try {
-      const response = await fetch(`/api/explore/projects?page=1&limit=50&domain=${encodeURIComponent(domain)}`)
+      const response = await fetch(`/api/v1/projects?page=1&limit=50&domain=${encodeURIComponent(domain)}`)
       const data = await response.json()
       if (response.ok && data?.success && Array.isArray(data.data)) {
         setRaceProjects(data.data)
@@ -152,22 +163,25 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
     if (!submission) return
     setProjectType(submission.projectType)
     setSponsorName(submission.sponsorName || '')
+    setSponsorContact(submission.sponsorContact || '')
+    setSponsorReference(submission.sponsorReference || '')
     setTitle(submission.title || '')
     setAbstract(submission.abstract || '')
     if (submission.raceProjectDomain && RACE_DOMAINS.includes(submission.raceProjectDomain as RaceDomain)) {
       setRaceDomain(submission.raceProjectDomain as RaceDomain)
     }
     setRaceTitle(submission.raceProjectTitle || '')
-    setCap2GithubLink(submission.capstone2GithubLink || '')
-    setCap2LiveLink(submission.capstone2LiveLink || '')
+    setReportGithubLink(level === 1 ? (submission.capstone1GithubLink || '') : (submission.capstone2GithubLink || ''))
+    setReportLiveLink(level === 1 ? (submission.capstone1LiveLink || '') : (submission.capstone2LiveLink || ''))
     
     // Auto focus slide
-    if (submission.reviewStatus !== 'APPROVED') setCurrentSlide(0)
+    if (level === 1 && submission.reviewStatus !== 'APPROVED') setCurrentSlide(0)
     else if (!submission.mentor?.name) setCurrentSlide(1)
-    else if (submission.capstone2Status !== 'APPROVED') setCurrentSlide(2)
+    else if (submission.capstone1Status !== 'APPROVED') setCurrentSlide(2)
     else if (!submission.viva?.scheduledAt) setCurrentSlide(3)
+    else if (submission.capstone1Status !== 'APPROVED' && submission.capstone2Status !== 'APPROVED') setCurrentSlide(4)
     else setCurrentSlide(4)
-  }, [submission])
+  }, [submission, level])
 
   const submitCap1 = async (event: FormEvent) => {
     event.preventDefault()
@@ -177,6 +191,8 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
       const formData = new FormData()
       formData.set('projectType', projectType)
       formData.set('sponsorName', sponsorName)
+      formData.set('sponsorContact', sponsorContact)
+      formData.set('sponsorReference', sponsorReference)
       if (projectType === 'RACE') {
         formData.set('raceProjectDomain', raceDomain)
         formData.set('raceProjectTitle', raceTitle)
@@ -194,7 +210,7 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
         formData.append('proposalAssets', cap1Ppt)
         if (cap1Video) formData.append('proposalAssets', cap1Video)
       }
-      const response = await fetch('/api/capstone1/submission', { method: 'POST', body: formData })
+      const response = await fetch('/api/v1/me/capstones/1', { method: 'POST', body: formData })
       const data = await response.json()
       if (!response.ok || !data?.success) throw new Error(data?.error || 'Failed to submit')
       addToast('success', data?.message || 'CAPSTONE 1 submitted for review')
@@ -209,26 +225,56 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
     }
   }
 
-  const submitCap2 = async (event: FormEvent) => {
+  const submitPreViva = async (event: FormEvent) => {
     event.preventDefault()
-    if (!cap2Unlocked) return
+    if (level === 2 && !cap2Unlocked) return
     setIsSaving(true)
     try {
       const formData = new FormData()
-      formData.set('phase', 'CAPSTONE_2')
-      formData.set('capstone2GithubLink', cap2GithubLink)
-      formData.set('capstone2LiveLink', cap2LiveLink)
-      if (!cap2Report || !cap2Ppt) {
+      formData.set('phase', 'PRE_VIVA')
+      formData.set('githubLink', reportGithubLink)
+      formData.set('liveLink', reportLiveLink)
+      if (!reportDoc || !reportPpt) {
         addToast('error', 'Report Doc and PPT are mandatory.')
         setIsSaving(false)
         return
       }
-      formData.append('capstone2Assets', cap2Report)
-      formData.append('capstone2Assets', cap2Ppt)
-      const response = await fetch('/api/capstone1/submission', { method: 'POST', body: formData })
+      formData.append('assets', reportDoc)
+      formData.append('assets', reportPpt)
+      const response = await fetch(`/api/v1/me/capstones/${level}`, { method: 'POST', body: formData })
+      const data = await response.json()
+      if (!response.ok || !data?.success) throw new Error(data?.error || 'Failed to submit pre-viva report')
+      addToast('success', data?.message || 'Pre-viva report submitted')
+      setReportDoc(null)
+      setReportPpt(null)
+      await fetchSubmission()
+    } catch (error) {
+      addToast('error', error instanceof Error ? error.message : 'Failed to submit')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const submitFinalDocs = async (event: FormEvent) => {
+    event.preventDefault()
+    if (level === 2 && !cap2Unlocked) return
+    setIsSaving(true)
+    try {
+      const formData = new FormData()
+      formData.set('phase', 'FINAL_DOCS')
+      formData.set('githubLink', cap2GithubLink)
+      formData.set('liveLink', cap2LiveLink)
+      if (!cap2Report || !cap2Ppt) {
+        addToast('error', 'Final Documents (PPT, Plagiarism Report) are mandatory.')
+        setIsSaving(false)
+        return
+      }
+      formData.append('assets', cap2Report)
+      formData.append('assets', cap2Ppt)
+      const response = await fetch(`/api/v1/me/capstones/${level}`, { method: 'POST', body: formData })
       const data = await response.json()
       if (!response.ok || !data?.success) throw new Error(data?.error || 'Failed to submit')
-      addToast('success', data?.message || 'CAPSTONE 2 submitted')
+      addToast('success', data?.message || 'Final documents submitted')
       setCap2Report(null)
       setCap2Ppt(null)
       await fetchSubmission()
@@ -246,16 +292,22 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
   const slides = [
     { id: 'proposal', label: 'Proposal' },
     { id: 'mentor', label: 'Mentor' },
-    { id: 'report', label: 'Report & PPT' },
+    { id: 'previva', label: 'Report & PPT' },
     { id: 'viva', label: 'Viva' },
+    { id: 'final', label: 'Final Docs' },
   ]
 
-  const proposalDone = submission?.reviewStatus === 'APPROVED'
+  const proposalDone = level === 1 ? submission?.reviewStatus === 'APPROVED' : true
   const mentorDone = Boolean(submission?.mentor?.name)
-  const reportDone = Boolean(submission?.capstone2Status === 'SUBMITTED' || submission?.capstone2Status === 'CHANGES_REQUESTED' || submission?.capstone2Status === 'APPROVED')
+  const preVivaDone = Boolean(submission?.capstone1Status === 'APPROVED')
   const vivaDone = Boolean(submission?.viva?.scheduledAt)
+  const finalDocsDone = Boolean(
+    level === 1 
+      ? (submission?.capstone1Status === 'SUBMITTED' || submission?.capstone1Status === 'APPROVED')
+      : (submission?.capstone2Status === 'SUBMITTED' || submission?.capstone2Status === 'CHANGES_REQUESTED' || submission?.capstone2Status === 'APPROVED')
+  )
 
-  const milestoneStates = [proposalDone, mentorDone, reportDone, vivaDone]
+  const milestoneStates = [proposalDone, mentorDone, preVivaDone, vivaDone, finalDocsDone]
   const completedMilestones = milestoneStates.filter(Boolean).length
   const milestoneProgress = (completedMilestones / (slides.length - 1)) * 100
 
@@ -403,6 +455,24 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
                             <label className="text-xs font-bold text-slate-500 uppercase">Abstract</label>
                             <textarea value={abstract} onChange={e => setAbstract(e.target.value)} className="w-full mt-1 p-2 border rounded-lg text-sm" rows={4} placeholder="Project Abstract..." />
                           </div>
+                          
+                          {projectType === 'SPONSORED' && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div className="md:col-span-2">
+                                <label className="text-xs font-bold text-slate-500 uppercase">Sponsor Company Name <span className="text-red-500">*</span></label>
+                                <input value={sponsorName} onChange={e => setSponsorName(e.target.value)} className="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="e.g. Acme Corp" />
+                              </div>
+                              <div>
+                                <label className="text-xs font-bold text-slate-500 uppercase">Contact Email / Phone</label>
+                                <input value={sponsorContact} onChange={e => setSponsorContact(e.target.value)} className="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="Optional" />
+                              </div>
+                              <div>
+                                <label className="text-xs font-bold text-slate-500 uppercase">MOU / Reference Link</label>
+                                <input value={sponsorReference} onChange={e => setSponsorReference(e.target.value)} className="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="Optional URL or Reference ID" />
+                              </div>
+                            </div>
+                          )}
+                          
                           <div className="space-y-4">
                              <div>
                                <label className="text-xs font-bold text-slate-500 uppercase block mb-2">Upload Proposal Doc <span className="text-red-500">*</span></label>
@@ -487,20 +557,20 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
                     <div className="bg-blue-50 border border-blue-100 p-6 rounded-xl col-span-2 flex items-center gap-4">
                        <div className="w-16 h-16 rounded-full bg-blue-200 flex items-center justify-center text-blue-700 font-bold text-2xl">
-                          {submission.mentor.name.charAt(0)}
+                          {submission?.mentor?.name?.charAt(0)}
                        </div>
                        <div>
-                         <h3 className="text-xl font-bold text-slate-900">{submission.mentor.name}</h3>
-                         <p className="text-sm text-slate-600 font-semibold">{submission.mentor.team}</p>
+                         <h3 className="text-xl font-bold text-slate-900">{submission?.mentor?.name}</h3>
+                         <p className="text-sm text-slate-600 font-semibold">{submission?.mentor?.team}</p>
                        </div>
                     </div>
                     <div className="p-4 border border-slate-100 rounded-xl">
                       <p className="text-xs font-bold text-slate-400 uppercase mb-1">Phone</p>
-                      <p className="text-sm font-bold text-slate-800">{submission.mentor.phone || 'N/A'}</p>
+                      <p className="text-sm font-bold text-slate-800">{submission?.mentor?.phone || 'N/A'}</p>
                     </div>
                     <div className="p-4 border border-slate-100 rounded-xl">
                       <p className="text-xs font-bold text-slate-400 uppercase mb-1">LinkedIn</p>
-                      {submission.mentor.linkedin ? (
+                      {submission?.mentor?.linkedin ? (
                         <a href={submission.mentor.linkedin} target="_blank" rel="noreferrer" className="text-sm font-bold text-blue-600 hover:underline flex items-center gap-1">View Profile <ExternalLink className="w-3 h-3" /></a>
                       ) : <p className="text-sm font-bold text-slate-800">N/A</p>}
                     </div>
@@ -509,99 +579,60 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
               </div>
             </div>
 
-            {/* Slide 3: Capstone 2 */}
+            {/* Slide 3: Pre-Viva Report & PPT */}
             <div className="w-full flex-shrink-0 p-1">
-              <div className={`bg-white rounded-2xl border ${!mentorDone ? 'border-gray-100 bg-gray-50/50' : submission?.capstone2Status === 'APPROVED' ? 'border-gray-200 opacity-80' : 'border-purple-300 shadow-md ring-4 ring-purple-50'} p-6 transition-all h-full`}>
-                <SectionHeading num={3} title="Capstone 2: Report & PPT" isLocked={!mentorDone} isCompleted={submission?.capstone2Status === 'APPROVED'} />
+               <div className={`bg-white rounded-2xl border ${!mentorDone ? 'border-gray-100 bg-gray-50/50' : preVivaDone ? 'border-gray-200 opacity-80' : 'border-amber-300 shadow-md ring-4 ring-amber-50'} p-6 transition-all h-full`}>
+                <SectionHeading num={3} title="Report & PPT Review" isLocked={!mentorDone} isCompleted={preVivaDone} />
                 
                 {!mentorDone ? (
                   <div className="flex flex-col items-center justify-center py-20 text-gray-400">
                     <Lock className="w-12 h-12 mb-4 text-gray-300" />
-                    <p className="text-sm text-gray-500 font-bold">Assigned mentor is required to unlock Capstone 2.</p>
+                    <p className="text-sm text-gray-500 font-bold">Assigned mentor is required to unlock Report submission.</p>
                   </div>
                 ) : (
-                  <form onSubmit={submitCap2} className="space-y-6">
-                    <div className={`rounded-xl border p-4 ${submission?.capstone2Status === 'APPROVED' ? 'border-emerald-200 bg-emerald-50' : submission?.capstone2Status === 'CHANGES_REQUESTED' ? 'border-amber-200 bg-amber-50' : 'border-purple-200 bg-purple-50'}`}>
-                      <p className="text-sm font-bold text-slate-800">Status: {submission?.capstone2Status.replace('_', ' ')}</p>
+                  <form onSubmit={submitPreViva} className="space-y-6">
+                    <div className={`rounded-xl border p-4 ${preVivaDone ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}`}>
+                      <p className="text-sm font-bold text-slate-800">Status: {submission?.capstone1Status?.replace('_', ' ') || 'NOT STARTED'}</p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className="text-xs font-bold text-slate-500 uppercase">GitHub Link</label>
-                        <input value={cap2GithubLink} onChange={e => setCap2GithubLink(e.target.value)} className="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="https://github.com/..." />
+                        <input value={reportGithubLink} onChange={e => setReportGithubLink(e.target.value)} className="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="https://github.com/..." />
                       </div>
                       <div>
                         <label className="text-xs font-bold text-slate-500 uppercase">Live Project Link</label>
-                        <input value={cap2LiveLink} onChange={e => setCap2LiveLink(e.target.value)} className="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="https://..." />
+                        <input value={reportLiveLink} onChange={e => setReportLiveLink(e.target.value)} className="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="https://..." />
                       </div>
                       <div className="col-span-2 space-y-4">
                          <div>
                            <label className="text-xs font-bold text-slate-500 uppercase block mb-2">Upload Report Doc <span className="text-red-500">*</span></label>
-                           <input type="file" accept=".doc,.docx,.pdf" onChange={e => setCap2Report(e.target.files?.[0] || null)} className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100" />
+                           <input type="file" accept=".doc,.docx,.pdf" onChange={e => setReportDoc(e.target.files?.[0] || null)} className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100" />
                          </div>
                          <div>
                            <label className="text-xs font-bold text-slate-500 uppercase block mb-2">Upload PPT <span className="text-red-500">*</span></label>
-                           <input type="file" accept=".ppt,.pptx,.pdf" onChange={e => setCap2Ppt(e.target.files?.[0] || null)} className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100" />
+                           <input type="file" accept=".pdf,.ppt,.pptx" onChange={e => setReportPpt(e.target.files?.[0] || null)} className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100" />
                          </div>
                       </div>
                     </div>
 
                     <div className="flex justify-end pt-4">
-                      <Button type="submit" isLoading={isSaving} className="bg-purple-600 hover:bg-purple-700 text-white">Submit Capstone 2</Button>
+                      <Button type="submit" isLoading={isSaving} className="bg-amber-600 hover:bg-amber-700 text-white">Submit Report & PPT</Button>
                     </div>
                   </form>
-                )}
-
-                {/* Activity Log for Capstone 2 */}
-                {submission && submission.capstone2Status !== 'NOT_STARTED' && (
-                  <div className="mt-8 pt-6 border-t border-gray-100">
-                    <button
-                      type="button"
-                      onClick={() => setIsActivityOpen(!isActivityOpen)}
-                      className="w-full flex items-center justify-between py-2 text-slate-600 hover:text-slate-900 transition-colors"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold">Activity & Comments History</span>
-                        <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold">{adminComments.length}</span>
-                      </div>
-                      {isActivityOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                    </button>
-                    
-                    <AnimatePresence>
-                      {isActivityOpen && (
-                        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                          <div className="pt-4 space-y-3">
-                            {adminComments.length === 0 ? (
-                              <p className="text-sm text-slate-400 bg-slate-50 p-4 rounded-lg text-center">No comments yet.</p>
-                            ) : (
-                              adminComments.map(item => (
-                                <div key={item.id} className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                                  <div className="flex items-center justify-between mb-1">
-                                    <span className="text-xs font-bold text-slate-700">{item.adminUsername}</span>
-                                    <span className="text-[10px] text-slate-400">{new Date(item.createdAt).toLocaleString()}</span>
-                                  </div>
-                                  <p className="text-sm text-slate-800">{item.comment}</p>
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
                 )}
               </div>
             </div>
 
             {/* Slide 4: Viva */}
             <div className="w-full flex-shrink-0 p-1">
-               <div className={`bg-white rounded-2xl border ${!reportDone ? 'border-gray-100 bg-gray-50/50' : vivaDone ? 'border-gray-200 opacity-80' : 'border-pink-300 shadow-md ring-4 ring-pink-50'} p-6 transition-all h-full`}>
-                <SectionHeading num={5} title="Viva & Closure" isLocked={!reportDone} isCompleted={vivaDone} />
+               <div className={`bg-white rounded-2xl border ${!preVivaDone ? 'border-gray-100 bg-gray-50/50' : vivaDone ? 'border-gray-200 opacity-80' : 'border-pink-300 shadow-md ring-4 ring-pink-50'} p-6 transition-all h-full`}>
+                <SectionHeading num={4} title="Viva Session" isLocked={!preVivaDone} isCompleted={vivaDone} />
                 
-                {!reportDone ? (
+                {!preVivaDone ? (
                   <div className="flex flex-col items-center justify-center py-20 text-gray-400">
                     <Lock className="w-12 h-12 mb-4 text-gray-300" />
-                    <p className="text-sm text-gray-500 font-bold">Submit Capstone 2 to unlock Viva Scheduling.</p>
+                    <p className="text-sm text-gray-500 font-bold">Your Report & PPT must be approved to schedule the Viva.</p>
                   </div>
                 ) : !vivaDone ? (
                    <div className="flex flex-col items-center justify-center py-20 text-pink-500">
@@ -618,6 +649,77 @@ export function StudentCapstoneManager({ level = 1 }: { level?: number }) {
                         <p className="text-sm text-slate-700 bg-white p-3 rounded-lg border border-pink-100">{submission.viva.notes}</p>
                       </>
                     )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Slide 5: Final Docs */}
+            <div className="w-full flex-shrink-0 p-1">
+              <div className={`bg-white rounded-2xl border ${!vivaDone ? 'border-gray-100 bg-gray-50/50' : finalDocsDone ? 'border-gray-200 opacity-80' : 'border-purple-300 shadow-md ring-4 ring-purple-50'} p-6 transition-all h-full`}>
+                <SectionHeading num={5} title="Final Documents" isLocked={!vivaDone} isCompleted={finalDocsDone} />
+                
+                {!vivaDone ? (
+                  <div className="flex flex-col items-center justify-center py-20 text-gray-400">
+                    <Lock className="w-12 h-12 mb-4 text-gray-300" />
+                    <p className="text-sm text-gray-500 font-bold">You must complete the Viva before submitting final documents.</p>
+                  </div>
+                ) : (
+                  <form onSubmit={submitFinalDocs} className="space-y-6">
+                    <div className={`rounded-xl border p-4 ${finalDocsDone ? 'border-emerald-200 bg-emerald-50' : 'border-purple-200 bg-purple-50'}`}>
+                      <p className="text-sm font-bold text-slate-800">Status: {level === 1 ? submission?.capstone1Status : submission?.capstone2Status?.replace('_', ' ')}</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs font-bold text-slate-500 uppercase">Final GitHub Link</label>
+                        <input value={cap2GithubLink} onChange={e => setCap2GithubLink(e.target.value)} className="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="https://github.com/..." />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-500 uppercase">Final Live Project Link</label>
+                        <input value={cap2LiveLink} onChange={e => setCap2LiveLink(e.target.value)} className="w-full mt-1 p-2 border rounded-lg text-sm" placeholder="https://..." />
+                      </div>
+                      <div className="col-span-2 space-y-4">
+                         <div>
+                           <label className="text-xs font-bold text-slate-500 uppercase block mb-2">Final Report & Code Zip <span className="text-red-500">*</span></label>
+                           <input type="file" accept=".doc,.docx,.pdf,.zip" onChange={e => setCap2Report(e.target.files?.[0] || null)} className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100" />
+                         </div>
+                         <div>
+                           <label className="text-xs font-bold text-slate-500 uppercase block mb-2">Final PPT & Plagiarism Report <span className="text-red-500">*</span></label>
+                           <input type="file" accept=".pdf,.ppt,.pptx" onChange={e => setCap2Ppt(e.target.files?.[0] || null)} className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100" />
+                         </div>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end pt-4">
+                      <Button type="submit" isLoading={isSaving} className="bg-purple-600 hover:bg-purple-700 text-white">Submit Final Docs</Button>
+                    </div>
+                  </form>
+                )}
+
+                {/* Activity Log for Final Docs */}
+                {submission && finalDocsDone && (
+                  <div className="mt-8 pt-6 border-t border-gray-100">
+                    <button
+                      type="button"
+                      onClick={() => setIsActivityOpen(!isActivityOpen)}
+                      className="w-full flex items-center justify-between py-2 text-slate-600 hover:text-slate-900 transition-colors"
+                    >
+                      <div className="flex items-center gap-2">
+                         <span className="text-sm font-bold">Activity & Comments History</span>
+                      </div>
+                      {isActivityOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    </button>
+                    
+                    <AnimatePresence>
+                      {isActivityOpen && (
+                        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                           <div className="pt-4 space-y-3">
+                              <p className="text-sm text-slate-400 bg-slate-50 p-4 rounded-lg text-center">No comments yet.</p>
+                           </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 )}
               </div>

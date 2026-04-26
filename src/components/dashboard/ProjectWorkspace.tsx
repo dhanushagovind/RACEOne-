@@ -9,29 +9,29 @@ export function ProjectWorkspace({ projectLevel, project, onRefresh, raceProject
   const [isSaving, setIsSaving] = useState(false)
 
   // Form states
-  const [projectType, setProjectType] = useState(project?.project_type || 'OTHERS')
+  const [projectType, setProjectType] = useState(project?.projectType || 'OTHERS')
   const [title, setTitle] = useState(project?.title || '')
   const [abstract, setAbstract] = useState(project?.abstract || '')
-  const [raceDomain, setRaceDomain] = useState(project?.race_project_domain || 'Artificial Intelligence')
+  const [raceDomain, setRaceDomain] = useState(project?.raceProjectDomain || 'Artificial Intelligence')
   const [raceTitle, setRaceTitle] = useState(project?.title || '')
   
-  const [githubLink, setGithubLink] = useState(project?.report_github_link || '')
-  const [liveLink, setLiveLink] = useState(project?.report_live_link || '')
+  const [githubLink, setGithubLink] = useState(project?.reportGithubLink || '')
+  const [liveLink, setLiveLink] = useState(project?.reportLiveLink || '')
   const [reportFiles, setReportFiles] = useState<File[]>([])
 
-  const canEditProposal = !project || project.review_status === 'REJECTED' || project.review_status === 'CHANGES_REQUESTED'
-  const proposalDone = project?.review_status === 'APPROVED'
-  const mentorDone = Boolean(project?.mentor_name)
-  const reportDone = Boolean(project?.report_status === 'SUBMITTED' || project?.report_status === 'CHANGES_REQUESTED' || project?.report_status === 'APPROVED')
-  const vivaDone = Boolean(project?.viva_scheduled_at)
+  const canEditProposal = !project || project.reviewStatus === 'REJECTED' || project.reviewStatus === 'CHANGES_REQUESTED'
+  const proposalDone = project?.reviewStatus === 'APPROVED'
+  const mentorDone = Boolean(project?.mentorName)
+  const reportDone = Boolean(project?.reportStatus === 'SUBMITTED' || project?.reportStatus === 'CHANGES_REQUESTED' || project?.reportStatus === 'APPROVED')
+  const vivaDone = Boolean(project?.vivaScheduledAt)
 
-  const adminComments = project?.review_comments?.filter((c: any) => c.comment?.trim().length > 0) || []
+  const adminComments = project?.reviewComments?.filter((c: any) => c.comment?.trim().length > 0) || []
 
   const submitProposal = async (e: FormEvent) => {
     e.preventDefault()
     setIsSaving(true)
     const formData = new FormData()
-    formData.set('capstone_level', String(projectLevel))
+    formData.set('capstoneLevel', String(projectLevel))
     formData.set('projectType', projectType)
     if (projectType === 'RACE') {
       formData.set('raceProjectDomain', raceDomain)
@@ -54,7 +54,7 @@ export function ProjectWorkspace({ projectLevel, project, onRefresh, raceProject
     e.preventDefault()
     setIsSaving(true)
     const formData = new FormData()
-    formData.set('capstone_level', String(projectLevel))
+    formData.set('capstoneLevel', String(projectLevel))
     formData.set('phase', 'REPORT')
     formData.set('reportGithubLink', githubLink)
     formData.set('reportLiveLink', liveLink)
@@ -122,9 +122,9 @@ export function ProjectWorkspace({ projectLevel, project, onRefresh, raceProject
                 </div>
               </>
             )}
-            {project?.review_status && project.review_status !== 'PENDING' && (
-              <div className={`p-3 rounded-lg text-sm font-bold ${project.review_status === 'CHANGES_REQUESTED' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800'}`}>
-                Status: {project.review_status.replace('_', ' ')}
+            {project?.reviewStatus && project.reviewStatus !== 'PENDING' && (
+              <div className={`p-3 rounded-lg text-sm font-bold ${project.reviewStatus === 'CHANGES_REQUESTED' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800'}`}>
+                Status: {project.reviewStatus.replace('_', ' ')}
               </div>
             )}
             <div className="flex justify-end pt-2">
@@ -146,24 +146,24 @@ export function ProjectWorkspace({ projectLevel, project, onRefresh, raceProject
           <div className="text-blue-500 text-sm font-bold animate-pulse">Waiting for admin to assign a mentor...</div>
         ) : (
           <div className="flex items-center gap-4 bg-blue-50 p-4 rounded-xl border border-blue-100">
-             <div className="w-12 h-12 rounded-full bg-blue-200 flex items-center justify-center text-blue-700 font-bold text-xl">{project.mentor_name.charAt(0)}</div>
+             <div className="w-12 h-12 rounded-full bg-blue-200 flex items-center justify-center text-blue-700 font-bold text-xl">{project.mentorName.charAt(0)}</div>
              <div>
-               <p className="font-bold text-slate-900">{project.mentor_name}</p>
-               <p className="text-xs text-slate-500">{project.mentor_team}</p>
+               <p className="font-bold text-slate-900">{project.mentorName}</p>
+               <p className="text-xs text-slate-500">{project.mentorTeam}</p>
              </div>
           </div>
         )}
       </div>
 
       {/* 3. Report */}
-      <div className={`p-6 rounded-2xl border ${!mentorDone ? 'bg-slate-50/50 border-slate-100' : project?.report_status === 'APPROVED' ? 'bg-white border-slate-200' : 'bg-purple-50/30 border-purple-200 ring-2 ring-purple-100'}`}>
+      <div className={`p-6 rounded-2xl border ${!mentorDone ? 'bg-slate-50/50 border-slate-100' : project?.reportStatus === 'APPROVED' ? 'bg-white border-slate-200' : 'bg-purple-50/30 border-purple-200 ring-2 ring-purple-100'}`}>
         <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
           3. Final Report & PPT
-          {project?.report_status === 'APPROVED' && <CheckCircle2 className="w-5 h-5 text-emerald-500" />}
+          {project?.reportStatus === 'APPROVED' && <CheckCircle2 className="w-5 h-5 text-emerald-500" />}
         </h3>
         {!mentorDone ? (
           <div className="text-slate-400 text-sm font-bold flex items-center gap-2"><Lock className="w-4 h-4"/> Mentor must be assigned first.</div>
-        ) : project?.report_status === 'APPROVED' ? (
+        ) : project?.reportStatus === 'APPROVED' ? (
            <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-xl text-emerald-800 text-sm font-bold">Report Approved</div>
         ) : (
           <form onSubmit={submitReport} className="space-y-4">
@@ -183,19 +183,19 @@ export function ProjectWorkspace({ projectLevel, project, onRefresh, raceProject
       </div>
 
       {/* 4. Viva */}
-      <div className={`p-6 rounded-2xl border ${project?.report_status !== 'APPROVED' ? 'bg-slate-50/50 border-slate-100' : vivaDone ? 'bg-white border-slate-200' : 'bg-pink-50/30 border-pink-200 ring-2 ring-pink-100'}`}>
+      <div className={`p-6 rounded-2xl border ${project?.reportStatus !== 'APPROVED' ? 'bg-slate-50/50 border-slate-100' : vivaDone ? 'bg-white border-slate-200' : 'bg-pink-50/30 border-pink-200 ring-2 ring-pink-100'}`}>
         <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
           4. Viva
           {vivaDone && <CheckCircle2 className="w-5 h-5 text-emerald-500" />}
         </h3>
-        {project?.report_status !== 'APPROVED' ? (
+        {project?.reportStatus !== 'APPROVED' ? (
           <div className="text-slate-400 text-sm font-bold flex items-center gap-2"><Lock className="w-4 h-4"/> Report must be approved first.</div>
         ) : !vivaDone ? (
           <div className="text-pink-500 text-sm font-bold animate-pulse">Waiting for Viva scheduling...</div>
         ) : (
           <div className="p-4 bg-pink-50 border border-pink-200 rounded-xl">
-             <p className="text-sm font-bold text-pink-600">{new Date(project.viva_scheduled_at).toLocaleString()}</p>
-             {project.viva_notes && <p className="text-xs text-slate-700 mt-2">{project.viva_notes}</p>}
+             <p className="text-sm font-bold text-pink-600">{new Date(project.vivaScheduledAt).toLocaleString()}</p>
+             {project.vivaNotes && <p className="text-xs text-slate-700 mt-2">{project.vivaNotes}</p>}
           </div>
         )}
       </div>
@@ -220,7 +220,7 @@ export function ProjectWorkspace({ projectLevel, project, onRefresh, raceProject
                     <div key={item.id} className="p-3 bg-slate-50 rounded-lg border border-slate-100">
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-bold text-slate-700">{item.adminUsername || 'Admin'}</span>
-                        <span className="text-[10px] text-slate-400">{new Date(item.created_at).toLocaleString()}</span>
+                        <span className="text-[10px] text-slate-400">{new Date(item.createdAt).toLocaleString()}</span>
                       </div>
                       <p className="text-sm text-slate-800">{item.comment}</p>
                     </div>

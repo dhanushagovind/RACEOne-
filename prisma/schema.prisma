@@ -11,22 +11,25 @@ datasource db {
 }
 
 model User {
-  id            Int      @id @default(autoincrement())
-  username      String   @unique
-  password_hash String
-  role          String   @default("STUDENT")
-  batch_id      Int?
-  created_at    DateTime @default(now())
-  
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String   @map("password_hash")
+  role         String   @default("STUDENT")
+  batchId      Int?     @map("batch_id")
+  name         String?
+  email        String?
+  phone        String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
   // Relations
-  audit_logs    AuditLog[]
-  capstone_projects ProjectSubmission[]
-  project_review_comments ProjectReviewComment[]
-  reviewed_capstone_projects ProjectSubmission[] @relation("ProjectReviewer")
-  publication   Publication?
-  batch         Batch?   @relation(fields: [batch_id], references: [id], onDelete: SetNull)
-  
-  @@index([batch_id])
+  auditLogs                 AuditLog[]
+  capstoneProjects          ProjectSubmission[]
+  projectReviewComments     ProjectReviewComment[]
+  reviewedCapstoneProjects  ProjectSubmission[]    @relation("ProjectReviewer")
+  publication               Publication?
+  batch                     Batch?                 @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  @@index([batchId])
   @@map("users")
 }
 
@@ -34,167 +37,130 @@ model Batch {
   id          Int      @id @default(autoincrement())
   name        String   @unique
   description String?
-  created_at  DateTime @default(now())
-  
+  createdAt   DateTime @default(now()) @map("created_at")
+
   // Relations
-  students    Student[]
-  coupons     Coupon[]
-  users       User[]
-  
+  users User[]
+
   @@map("batches")
-}
-
-model Student {
-  id         Int      @id @default(autoincrement())
-  batch_id   Int
-  name       String
-  email      String?
-  phone      String?
-  paid_fees  Float    @default(0)
-  balance_fees Float  @default(0)
-  created_at DateTime @default(now())
-  
-  // Relations
-  batch      Batch    @relation(fields: [batch_id], references: [id], onDelete: Cascade)
-  coupons    Coupon[]
-  
-  @@unique([batch_id, name])
-  @@map("students")
-}
-
-model Coupon {
-  id            Int          @id @default(autoincrement())
-  batch_id      Int
-  student_id    Int
-  course_name   String
-  coupon_code   String
-  expiry_date   DateTime
-  status        String       @default("UNUSED")
-  distributed_at DateTime?
-  used_at       DateTime?
-  notes         String?
-  created_at    DateTime     @default(now())
-  
-  // Relations
-  batch         Batch        @relation(fields: [batch_id], references: [id], onDelete: Cascade)
-  student       Student      @relation(fields: [student_id], references: [id], onDelete: Cascade)
-  
-  @@unique([batch_id, coupon_code])
-  @@index([batch_id])
-  @@index([student_id])
-  @@index([status])
-  @@index([expiry_date])
-  @@map("coupons")
 }
 
 model AuditLog {
   id           Int      @id @default(autoincrement())
-  user_id      Int?
+  userId       Int?     @map("user_id")
   action       String
-  entity_type  String
-  entity_id    Int?
-  metadata_json String?
-  created_at   DateTime @default(now())
-  
+  entityType   String   @map("entity_type")
+  entityId     Int?     @map("entity_id")
+  metadataJson String?  @map("metadata_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+
   // Relations
-  user         User?    @relation(fields: [user_id], references: [id], onDelete: SetNull)
-  
-  @@index([user_id])
-  @@index([created_at])
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([createdAt])
   @@map("audit_logs")
 }
 
 model ProjectSubmission {
-  id                 Int      @id @default(autoincrement())
-  user_id            Int
-  capstone_level     Int      @default(1) // 1 for Capstone 1, 2 for Capstone 2
-  current_phase      String   @default("PROPOSAL")
-  
-  project_type       String
-  race_project_domain String?
-  
+  id            Int    @id @default(autoincrement())
+  userId        Int    @map("user_id")
+  capstoneLevel Int    @default(1) @map("capstone_level") // 1 for Capstone 1, 2 for Capstone 2
+  currentPhase  String @default("PROPOSAL") @map("current_phase")
+
+  projectType       String  @map("project_type")
+  raceProjectDomain String? @map("race_project_domain")
+
   // Proposal Phase
   title              String
   abstract           String
-  tags_json          String?
-  keywords_json      String?
-  sponsor_name       String?
-  sponsor_contact    String?
-  sponsor_reference  String?
-  document_path      String?
-  document_name      String?
-  document_size      Int?
-  proposal_assets_json String?
-  
-  review_status      String   @default("PENDING")
-  reviewed_at        DateTime?
-  reviewed_by_user_id Int?
+  tagsJson           String? @map("tags_json")
+  keywordsJson       String? @map("keywords_json")
+  sponsorName        String? @map("sponsor_name")
+  sponsorContact     String? @map("sponsor_contact")
+  sponsorReference   String? @map("sponsor_reference")
+  documentPath       String? @map("document_path")
+  documentName       String? @map("document_name")
+  documentSize       Int?    @map("document_size")
+  proposalAssetsJson String? @map("proposal_assets_json")
+
+  reviewStatus      String    @default("PENDING") @map("review_status")
+  reviewedAt        DateTime? @map("reviewed_at")
+  reviewedByUserId  Int?      @map("reviewed_by_user_id")
 
   // Mentor Phase
-  mentor_name        String?
-  mentor_phone       String?
-  mentor_linkedin    String?
-  mentor_team        String?
+  mentorName     String? @map("mentor_name")
+  mentorPhone    String? @map("mentor_phone")
+  mentorLinkedin String? @map("mentor_linkedin")
+  mentorTeam     String? @map("mentor_team")
 
   // Report Phase
-  report_assets_json String?
-  report_github_link String?
-  report_live_link   String?
-  report_status      String   @default("NOT_STARTED")
-  report_comment     String?
-  report_submitted_at DateTime?
+  reportAssetsJson  String?   @map("report_assets_json")
+  reportGithubLink  String?   @map("report_github_link")
+  reportLiveLink    String?   @map("report_live_link")
+  reportStatus      String    @default("NOT_STARTED") @map("report_status")
+  reportComment     String?   @map("report_comment")
+  reportSubmittedAt DateTime? @map("report_submitted_at")
 
   // Viva Phase
-  viva_scheduled_at  DateTime?
-  viva_notes         String?
-  
-  created_at         DateTime @default(now())
-  updated_at         DateTime @updatedAt
+  vivaScheduledAt DateTime? @map("viva_scheduled_at")
+  vivaNotes       String?   @map("viva_notes")
 
-  user               User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  reviewer           User?    @relation("ProjectReviewer", fields: [reviewed_by_user_id], references: [id], onDelete: SetNull)
-  review_comments    ProjectReviewComment[]
-  publication        Publication?
+  // Final Docs Phase
+  finalAssetsJson  String?   @map("final_assets_json")
+  finalGithubLink  String?   @map("final_github_link")
+  finalLiveLink    String?   @map("final_live_link")
+  finalStatus      String    @default("NOT_STARTED") @map("final_status")
+  finalComment     String?   @map("final_comment")
+  finalSubmittedAt DateTime? @map("final_submitted_at")
 
-  @@unique([user_id, capstone_level])
-  @@index([created_at])
-  @@index([review_status])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user            User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewer        User?                  @relation("ProjectReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  reviewComments  ProjectReviewComment[]
+  publication     Publication?
+
+  @@unique([userId, capstoneLevel])
+  @@index([createdAt])
+  @@index([reviewStatus])
   @@map("project_submissions")
 }
 
 model ProjectReviewComment {
-  id            Int      @id @default(autoincrement())
-  project_id    Int
-  admin_user_id Int
-  decision      String
-  comment       String
-  created_at    DateTime @default(now())
+  id          Int      @id @default(autoincrement())
+  projectId   Int      @map("project_id")
+  adminUserId Int      @map("admin_user_id")
+  decision    String
+  comment     String
+  createdAt   DateTime @default(now()) @map("created_at")
 
-  project       ProjectSubmission @relation(fields: [project_id], references: [id], onDelete: Cascade)
-  admin_user    User              @relation(fields: [admin_user_id], references: [id], onDelete: Cascade)
+  project     ProjectSubmission @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  adminUser   User              @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
 
-  @@index([project_id])
-  @@index([admin_user_id])
-  @@index([created_at])
+  @@index([projectId])
+  @@index([adminUserId])
+  @@index([createdAt])
   @@map("project_review_comments")
 }
 
 model Publication {
-  id                 Int      @id @default(autoincrement())
-  user_id            Int      @unique
-  project_id         Int      @unique
-  status             String   @default("DRAFT")
-  paper_title        String?
-  paper_abstract     String?
-  conference_name    String?
-  paper_link         String?
-  assets_json        String?
-  created_at         DateTime @default(now())
-  updated_at         DateTime @updatedAt
+  id             Int      @id @default(autoincrement())
+  userId         Int      @unique @map("user_id")
+  projectId      Int      @unique @map("project_id")
+  status         String   @default("DRAFT")
+  paperTitle     String?  @map("paper_title")
+  paperAbstract  String?  @map("paper_abstract")
+  conferenceName String?  @map("conference_name")
+  paperLink      String?  @map("paper_link")
+  assetsJson     String?  @map("assets_json")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
 
-  user               User              @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  project            ProjectSubmission @relation(fields: [project_id], references: [id], onDelete: Restrict)
-  
+  user    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project ProjectSubmission @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
   @@map("publications")
 }
 
@@ -203,14 +169,14 @@ model CuratedRaceProject {
   domain       String
   title        String
   abstract     String
-  tags_json    String?
-  keywords_json String?
-  is_active    Boolean  @default(true)
-  created_at   DateTime @default(now())
-  updated_at   DateTime @updatedAt
+  tagsJson     String?  @map("tags_json")
+  keywordsJson String?  @map("keywords_json")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
 
   @@unique([domain, title])
   @@index([domain])
-  @@index([is_active])
+  @@index([isActive])
   @@map("curated_race_projects")
 }

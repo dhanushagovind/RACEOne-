@@ -17,7 +17,7 @@ export function StudentPublicationManager() {
 
   const fetchData = async () => {
     try {
-      const res = await fetch('/api/projects/all')
+      const res = await fetch('/api/v1/me/projects')
       const data = await res.json()
       if (data.success) {
         setProjects(data.data.projects)
@@ -33,8 +33,8 @@ export function StudentPublicationManager() {
   if (loading) return <div className="text-center p-10">Loading...</div>
 
   // A student can only publish if Capstone 1 is APPROVED
-  const cap1 = projects.find(p => p.capstone_level === 1)
-  const publicationUnlocked = cap1?.review_status === 'APPROVED'
+  const cap1 = projects.find(p => p.capstoneLevel === 1)
+  const publicationUnlocked = cap1?.reviewStatus === 'APPROVED'
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-20">
@@ -60,8 +60,8 @@ export function StudentPublicationManager() {
                 {publication ? (
                   <>
                     <p className="text-sm font-bold text-purple-700">Status: {publication.status}</p>
-                    <p className="text-sm text-slate-700">Title: {publication.paper_title}</p>
-                    <p className="text-sm text-slate-700">Conference: {publication.conference_name}</p>
+                    <p className="text-sm text-slate-700">Title: {publication.paperTitle}</p>
+                    <p className="text-sm text-slate-700">Conference: {publication.conferenceName}</p>
                   </>
                 ) : (
                   <>

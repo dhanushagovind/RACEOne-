@@ -3,10 +3,10 @@ import type { NextRequest } from 'next/server'
 import { getSession } from './lib/auth'
 
 // Public routes that don't require authentication
-const PUBLIC_ROUTES = ['/login', '/api/auth/login']
+const PUBLIC_ROUTES = ['/login', '/api/auth/login', '/api/v1/auth/login']
 
 // API routes that don't require authentication
-const PUBLIC_API_ROUTES = ['/api/auth/login']
+const PUBLIC_API_ROUTES = ['/api/auth/login', '/api/v1/auth/login']
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl

@@ -66,7 +66,7 @@ export default function LeaderboardPage() {
     : data.filter(d => d.batchName === selectedBatch)
 
   useEffect(() => {
-    fetch('/api/leaderboard')
+    fetch('/api/v1/leaderboard')
       .then(res => res.json())
       .then(res => {
         if (res.success) setData(res.data)

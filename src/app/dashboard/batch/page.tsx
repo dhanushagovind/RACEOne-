@@ -12,7 +12,7 @@ type BatchRow = {
   id: number
   name: string
   description: string | null
-  created_at: string
+  createdAt: string
   studentCount: number
 }
 
@@ -29,7 +29,7 @@ export default function BatchesPage() {
     try {
       const params = new URLSearchParams()
       if (search) params.set('search', search)
-      const response = await fetch(`/api/caps/batches?${params.toString()}`)
+      const response = await fetch(`/api/v1/admin/batches?${params.toString()}`)
       const data = await response.json()
 
       if (!response.ok || !data.success) {
@@ -58,7 +58,7 @@ export default function BatchesPage() {
 
     setIsCreating(true)
     try {
-      const response = await fetch('/api/caps/batches', {
+      const response = await fetch('/api/v1/admin/batches', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -149,10 +149,10 @@ export default function BatchesPage() {
               render: (row: BatchRow) => <span className="text-gray-700">{row.studentCount}</span>,
             },
             {
-              key: 'created_at',
+              key: 'createdAt',
               header: 'Created',
               render: (row: BatchRow) => (
-                <span className="text-gray-500">{new Date(row.created_at).toLocaleDateString()}</span>
+                <span className="text-gray-500">{new Date(row.createdAt).toLocaleDateString()}</span>
               ),
             },
           ]}

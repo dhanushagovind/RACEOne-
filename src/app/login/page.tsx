@@ -30,7 +30,7 @@ function LoginPageContent() {
     setIsLoading(true)
 
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await fetch('/api/v1/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
@@ -60,7 +60,7 @@ function LoginPageContent() {
   const handleLogoutCurrentSession = async () => {
     setIsLoggingOutCurrent(true)
     try {
-      const response = await fetch('/api/auth/logout', { method: 'POST' })
+      const response = await fetch('/api/v1/auth/logout', { method: 'POST' })
       const data = await response.json()
       if (!response.ok || !data.success) {
         throw new Error(data.error || 'Failed to logout current session')

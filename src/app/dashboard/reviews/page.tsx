@@ -112,7 +112,7 @@ export default function ReviewsPage() {
     try {
       const params = new URLSearchParams()
       if (search) params.set('search', search)
-      const response = await fetch(`/api/admin/capstone1/submissions?${params.toString()}`)
+      const response = await fetch(`/api/v1/admin/submissions?${params.toString()}`)
       const data = await response.json()
       if (!response.ok || !data.success) throw new Error(data.error || 'Failed to load submissions')
       setRows(data.data || [])

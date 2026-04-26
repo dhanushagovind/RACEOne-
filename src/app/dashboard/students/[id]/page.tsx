@@ -12,10 +12,10 @@ export default async function StudentProfileView({ params }: { params: { id: str
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
-      capstone_projects: {
-        orderBy: { capstone_level: 'asc' },
+      capstoneProjects: {
+        orderBy: { capstoneLevel: 'asc' },
         include: {
-          review_comments: { orderBy: { created_at: 'desc' } }
+          reviewComments: { orderBy: { createdAt: 'desc' } }
         }
       },
       publication: true,
@@ -25,8 +25,8 @@ export default async function StudentProfileView({ params }: { params: { id: str
 
   if (!user) return notFound()
 
-  const cap1 = user.capstone_projects.find(p => p.capstone_level === 1)
-  const cap2 = user.capstone_projects.find(p => p.capstone_level === 2)
+  const cap1 = user.capstoneProjects.find(p => p.capstoneLevel === 1)
+  const cap2 = user.capstoneProjects.find(p => p.capstoneLevel === 2)
   const pub = user.publication
 
   return (
@@ -61,10 +61,10 @@ export default async function StudentProfileView({ params }: { params: { id: str
               </div>
               <div>
                 <h2 className="font-bold text-slate-900">Capstone 1</h2>
-                <p className="text-xs font-bold text-orange-600">{cap1?.project_type || 'Not Started'}</p>
+                <p className="text-xs font-bold text-orange-600">{cap1?.projectType || 'Not Started'}</p>
               </div>
             </div>
-            {cap1?.viva_scheduled_at && <CheckCircle2 className="w-6 h-6 text-emerald-500" />}
+            {cap1?.vivaScheduledAt && <CheckCircle2 className="w-6 h-6 text-emerald-500" />}
           </div>
           
           <div className="p-5 space-y-6 flex-1">
@@ -77,11 +77,11 @@ export default async function StudentProfileView({ params }: { params: { id: str
                   <p className="font-bold text-slate-900 text-lg leading-tight mb-2">{cap1.title}</p>
                   <p className="text-sm text-slate-600 line-clamp-3">{cap1.abstract}</p>
                   <div className="flex items-center gap-2 mt-3">
-                    <span className={`px-2 py-1 rounded text-[10px] font-bold ${cap1.review_status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
-                      Proposal: {cap1.review_status}
+                    <span className={`px-2 py-1 rounded text-[10px] font-bold ${cap1.reviewStatus === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
+                      Proposal: {cap1.reviewStatus}
                     </span>
-                    {cap1.document_path && (
-                      <Link href={`/api/downloads?path=${cap1.document_path}`} className="flex items-center gap-1 text-[10px] font-bold bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                    {cap1.documentPath && (
+                      <Link href={`/api/downloads?path=${cap1.documentPath}`} className="flex items-center gap-1 text-[10px] font-bold bg-blue-50 text-blue-600 px-2 py-1 rounded">
                         <Download className="w-3 h-3" /> PDF
                       </Link>
                     )}
@@ -90,14 +90,14 @@ export default async function StudentProfileView({ params }: { params: { id: str
 
                 <div>
                   <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Mentor Assignment</h3>
-                  {cap1.mentor_name ? (
+                  {cap1.mentorName ? (
                     <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
                       <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center">
-                        {cap1.mentor_name.charAt(0)}
+                        {cap1.mentorName.charAt(0)}
                       </div>
                       <div>
-                        <p className="font-bold text-slate-900 text-sm">{cap1.mentor_name}</p>
-                        <p className="text-[10px] text-slate-500 font-bold">{cap1.mentor_team}</p>
+                        <p className="font-bold text-slate-900 text-sm">{cap1.mentorName}</p>
+                        <p className="text-[10px] text-slate-500 font-bold">{cap1.mentorTeam}</p>
                       </div>
                     </div>
                   ) : (
@@ -108,16 +108,16 @@ export default async function StudentProfileView({ params }: { params: { id: str
                 <div>
                   <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Report & Links</h3>
                   <div className="flex flex-col gap-2">
-                    <span className={`self-start px-2 py-1 rounded text-[10px] font-bold ${cap1.report_status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
-                      Report: {cap1.report_status}
+                    <span className={`self-start px-2 py-1 rounded text-[10px] font-bold ${cap1.reportStatus === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
+                      Report: {cap1.reportStatus}
                     </span>
-                    {cap1.report_github_link && (
-                      <a href={cap1.report_github_link} target="_blank" rel="noreferrer" className="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1">
+                    {cap1.reportGithubLink && (
+                      <a href={cap1.reportGithubLink} target="_blank" rel="noreferrer" className="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1">
                         <ExternalLink className="w-3 h-3" /> GitHub Repository
                       </a>
                     )}
-                    {cap1.report_live_link && (
-                      <a href={cap1.report_live_link} target="_blank" rel="noreferrer" className="text-xs font-bold text-purple-600 hover:underline flex items-center gap-1">
+                    {cap1.reportLiveLink && (
+                      <a href={cap1.reportLiveLink} target="_blank" rel="noreferrer" className="text-xs font-bold text-purple-600 hover:underline flex items-center gap-1">
                         <ExternalLink className="w-3 h-3" /> Live Project
                       </a>
                     )}
@@ -126,10 +126,10 @@ export default async function StudentProfileView({ params }: { params: { id: str
 
                 <div>
                   <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Viva</h3>
-                  {cap1.viva_scheduled_at ? (
+                  {cap1.vivaScheduledAt ? (
                     <div className="bg-pink-50 p-3 rounded-xl border border-pink-100">
-                      <p className="text-sm font-bold text-pink-700">{new Date(cap1.viva_scheduled_at).toLocaleString()}</p>
-                      {cap1.viva_notes && <p className="text-xs text-slate-700 mt-1">{cap1.viva_notes}</p>}
+                      <p className="text-sm font-bold text-pink-700">{new Date(cap1.vivaScheduledAt).toLocaleString()}</p>
+                      {cap1.vivaNotes && <p className="text-xs text-slate-700 mt-1">{cap1.vivaNotes}</p>}
                     </div>
                   ) : (
                     <p className="text-sm text-slate-400 italic">Not scheduled yet.</p>
@@ -156,10 +156,10 @@ export default async function StudentProfileView({ params }: { params: { id: str
               </div>
               <div>
                 <h2 className="font-bold text-slate-900">Capstone 2</h2>
-                <p className="text-xs font-bold text-blue-600">{cap2?.project_type || 'Not Started'}</p>
+                <p className="text-xs font-bold text-blue-600">{cap2?.projectType || 'Not Started'}</p>
               </div>
             </div>
-            {cap2?.viva_scheduled_at && <CheckCircle2 className="w-6 h-6 text-emerald-500" />}
+            {cap2?.vivaScheduledAt && <CheckCircle2 className="w-6 h-6 text-emerald-500" />}
           </div>
           
           <div className="p-5 space-y-6 flex-1">
@@ -172,11 +172,11 @@ export default async function StudentProfileView({ params }: { params: { id: str
                   <p className="font-bold text-slate-900 text-lg leading-tight mb-2">{cap2.title}</p>
                   <p className="text-sm text-slate-600 line-clamp-3">{cap2.abstract}</p>
                   <div className="flex items-center gap-2 mt-3">
-                    <span className={`px-2 py-1 rounded text-[10px] font-bold ${cap2.review_status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
-                      Proposal: {cap2.review_status}
+                    <span className={`px-2 py-1 rounded text-[10px] font-bold ${cap2.reviewStatus === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
+                      Proposal: {cap2.reviewStatus}
                     </span>
-                    {cap2.document_path && (
-                      <Link href={`/api/downloads?path=${cap2.document_path}`} className="flex items-center gap-1 text-[10px] font-bold bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                    {cap2.documentPath && (
+                      <Link href={`/api/downloads?path=${cap2.documentPath}`} className="flex items-center gap-1 text-[10px] font-bold bg-blue-50 text-blue-600 px-2 py-1 rounded">
                         <Download className="w-3 h-3" /> PDF
                       </Link>
                     )}
@@ -185,14 +185,14 @@ export default async function StudentProfileView({ params }: { params: { id: str
 
                 <div>
                   <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Mentor Assignment</h3>
-                  {cap2.mentor_name ? (
+                  {cap2.mentorName ? (
                     <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
                       <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center">
-                        {cap2.mentor_name.charAt(0)}
+                        {cap2.mentorName.charAt(0)}
                       </div>
                       <div>
-                        <p className="font-bold text-slate-900 text-sm">{cap2.mentor_name}</p>
-                        <p className="text-[10px] text-slate-500 font-bold">{cap2.mentor_team}</p>
+                        <p className="font-bold text-slate-900 text-sm">{cap2.mentorName}</p>
+                        <p className="text-[10px] text-slate-500 font-bold">{cap2.mentorTeam}</p>
                       </div>
                     </div>
                   ) : (
@@ -203,16 +203,16 @@ export default async function StudentProfileView({ params }: { params: { id: str
                 <div>
                   <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Report & Links</h3>
                   <div className="flex flex-col gap-2">
-                    <span className={`self-start px-2 py-1 rounded text-[10px] font-bold ${cap2.report_status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
-                      Report: {cap2.report_status}
+                    <span className={`self-start px-2 py-1 rounded text-[10px] font-bold ${cap2.reportStatus === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>
+                      Report: {cap2.reportStatus}
                     </span>
-                    {cap2.report_github_link && (
-                      <a href={cap2.report_github_link} target="_blank" rel="noreferrer" className="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1">
+                    {cap2.reportGithubLink && (
+                      <a href={cap2.reportGithubLink} target="_blank" rel="noreferrer" className="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1">
                         <ExternalLink className="w-3 h-3" /> GitHub Repository
                       </a>
                     )}
-                    {cap2.report_live_link && (
-                      <a href={cap2.report_live_link} target="_blank" rel="noreferrer" className="text-xs font-bold text-purple-600 hover:underline flex items-center gap-1">
+                    {cap2.reportLiveLink && (
+                      <a href={cap2.reportLiveLink} target="_blank" rel="noreferrer" className="text-xs font-bold text-purple-600 hover:underline flex items-center gap-1">
                         <ExternalLink className="w-3 h-3" /> Live Project
                       </a>
                     )}
@@ -221,10 +221,10 @@ export default async function StudentProfileView({ params }: { params: { id: str
 
                 <div>
                   <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Viva</h3>
-                  {cap2.viva_scheduled_at ? (
+                  {cap2.vivaScheduledAt ? (
                     <div className="bg-pink-50 p-3 rounded-xl border border-pink-100">
-                      <p className="text-sm font-bold text-pink-700">{new Date(cap2.viva_scheduled_at).toLocaleString()}</p>
-                      {cap2.viva_notes && <p className="text-xs text-slate-700 mt-1">{cap2.viva_notes}</p>}
+                      <p className="text-sm font-bold text-pink-700">{new Date(cap2.vivaScheduledAt).toLocaleString()}</p>
+                      {cap2.vivaNotes && <p className="text-xs text-slate-700 mt-1">{cap2.vivaNotes}</p>}
                     </div>
                   ) : (
                     <p className="text-sm text-slate-400 italic">Not scheduled yet.</p>
@@ -266,17 +266,17 @@ export default async function StudentProfileView({ params }: { params: { id: str
              <div className="space-y-4">
                <div>
                   <p className="text-xs font-bold text-slate-500 uppercase mb-1">Paper Title</p>
-                  <p className="font-bold text-slate-900">{pub.paper_title || 'Untitled'}</p>
+                  <p className="font-bold text-slate-900">{pub.paperTitle || 'Untitled'}</p>
                </div>
                <div className="grid grid-cols-2 gap-4">
                  <div>
                     <p className="text-xs font-bold text-slate-500 uppercase mb-1">Conference</p>
-                    <p className="font-bold text-slate-700 text-sm">{pub.conference_name || 'N/A'}</p>
+                    <p className="font-bold text-slate-700 text-sm">{pub.conferenceName || 'N/A'}</p>
                  </div>
                  <div>
                     <p className="text-xs font-bold text-slate-500 uppercase mb-1">Link</p>
-                    {pub.paper_link ? (
-                      <a href={pub.paper_link} className="font-bold text-blue-600 text-sm hover:underline flex items-center gap-1"><ExternalLink className="w-3 h-3" /> View Paper</a>
+                    {pub.paperLink ? (
+                      <a href={pub.paperLink} className="font-bold text-blue-600 text-sm hover:underline flex items-center gap-1"><ExternalLink className="w-3 h-3" /> View Paper</a>
                     ) : (
                       <p className="font-bold text-slate-400 text-sm">N/A</p>
                     )}

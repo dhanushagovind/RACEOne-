@@ -1,104 +1,127 @@
-# Graph Report - .  (2026-04-25)
+# Graph Report - /Users/junioralive/race-caps  (2026-04-25)
 
 ## Corpus Check
-- Corpus is ~45,484 words - fits in a single context window. You may not need a graph.
+- 101 files · ~79,414 words
+- Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 446 nodes · 549 edges · 66 communities detected
-- Extraction: 83% EXTRACTED · 15% INFERRED · 2% AMBIGUOUS · INFERRED: 83 edges (avg confidence: 0.81)
-- Token cost: 72,820 input · 14,310 output
+- 249 nodes · 202 edges · 88 communities detected
+- Extraction: 88% EXTRACTED · 10% INFERRED · 2% AMBIGUOUS · INFERRED: 21 edges (avg confidence: 0.84)
+- Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- [[_COMMUNITY_Rate Limit|Rate Limit]]
-- [[_COMMUNITY_Capstone1 Fetchraceprojects|Capstone1 Fetchraceprojects]]
-- [[_COMMUNITY_Explore Caps|Explore Caps]]
-- [[_COMMUNITY_Fetchbatch Fetchcoupons|Fetchbatch Fetchcoupons]]
-- [[_COMMUNITY_Statscard Browser|Statscard Browser]]
-- [[_COMMUNITY_Coupon Csv|Coupon Csv]]
-- [[_COMMUNITY_Explore Unlock|Explore Unlock]]
-- [[_COMMUNITY_Proposal Capstone2|Proposal Capstone2]]
-- [[_COMMUNITY_Button Couponcode|Button Couponcode]]
-- [[_COMMUNITY_Buildlevelitems Decide|Buildlevelitems Decide]]
-- [[_COMMUNITY_Getauditlogs Getentityauditlogs|Getauditlogs Getentityauditlogs]]
-- [[_COMMUNITY_Star Outline|Star Outline]]
-- [[_COMMUNITY_Handlecomposerkeydown Handlefileselect|Handlecomposerkeydown Handlefileselect]]
-- [[_COMMUNITY_Decryptcoupon Encryptcoupon|Decryptcoupon Encryptcoupon]]
-- [[_COMMUNITY_Cardcontent Cardfooter|Cardcontent Cardfooter]]
-- [[_COMMUNITY_Formatimportresult Parsecsvcontent|Formatimportresult Parsecsvcontent]]
-- [[_COMMUNITY_Createsessiontoken Getsession|Createsessiontoken Getsession]]
-- [[_COMMUNITY_Formatimportresult Parsecsvcontent|Formatimportresult Parsecsvcontent]]
-- [[_COMMUNITY_Changepassword Createuser|Changepassword Createuser]]
-- [[_COMMUNITY_Management Password|Management Password]]
-- [[_COMMUNITY_Coupon Actions|Coupon Actions]]
-- [[_COMMUNITY_Rootlayout Next|Rootlayout Next]]
-- [[_COMMUNITY_Generatecsrftoken Getcsrftoken|Generatecsrftoken Getcsrftoken]]
-- [[_COMMUNITY_Detectassetkind Rules|Detectassetkind Rules]]
-- [[_COMMUNITY_Login Endpoint|Login Endpoint]]
-- [[_COMMUNITY_Legacypageredirect|Legacypageredirect]]
-- [[_COMMUNITY_Assignbatch Fetchdata|Assignbatch Fetchdata]]
-- [[_COMMUNITY_Fetchbatches Handlecreate|Fetchbatches Handlecreate]]
-- [[_COMMUNITY_Handlelogoutcurrentsession Handlesubmit|Handlelogoutcurrentsession Handlesubmit]]
-- [[_COMMUNITY_Toast Listener|Toast Listener]]
-- [[_COMMUNITY_Datatable Pagination|Datatable Pagination]]
-- [[_COMMUNITY_Default Milestones|Default Milestones]]
-- [[_COMMUNITY_Race Curated|Race Curated]]
-- [[_COMMUNITY_Delete Deletion|Delete Deletion]]
-- [[_COMMUNITY_Query Assignment|Query Assignment]]
-- [[_COMMUNITY_Seed Main|Seed Main]]
-- [[_COMMUNITY_Riaredirectpage|Riaredirectpage]]
-- [[_COMMUNITY_Load|Load]]
-- [[_COMMUNITY_Capstone1Page|Capstone1Page]]
-- [[_COMMUNITY_Publicationpage|Publicationpage]]
-- [[_COMMUNITY_Capstone2Page|Capstone2Page]]
-- [[_COMMUNITY_Newbatchpage|Newbatchpage]]
-- [[_COMMUNITY_Editbatchpage|Editbatchpage]]
-- [[_COMMUNITY_Getpagenumbers Pagination|Getpagenumbers Pagination]]
-- [[_COMMUNITY_Tabs Handletabchange|Tabs Handletabchange]]
-- [[_COMMUNITY_Distributecouponmodal|Distributecouponmodal]]
-- [[_COMMUNITY_Couponcode|Couponcode]]
-- [[_COMMUNITY_Handleescape Modal|Handleescape Modal]]
-- [[_COMMUNITY_Document|Document]]
-- [[_COMMUNITY_App|App]]
-- [[_COMMUNITY_Statscard|Statscard]]
-- [[_COMMUNITY_Input Searchinput|Input Searchinput]]
-- [[_COMMUNITY_Cors Headers|Cors Headers]]
-- [[_COMMUNITY_Studentcapstonemanager Publicationpage|Studentcapstonemanager Publicationpage]]
-- [[_COMMUNITY_Riaredirectpage Ria|Riaredirectpage Ria]]
-- [[_COMMUNITY_Index|Index]]
-- [[_COMMUNITY_Statscard|Statscard]]
-- [[_COMMUNITY_Datatable|Datatable]]
-- [[_COMMUNITY_Badge|Badge]]
-- [[_COMMUNITY_Button|Button]]
-- [[_COMMUNITY_Input|Input]]
-- [[_COMMUNITY_Searchinput|Searchinput]]
+- [[_COMMUNITY_Community 0|Community 0]]
+- [[_COMMUNITY_Community 1|Community 1]]
+- [[_COMMUNITY_Community 2|Community 2]]
+- [[_COMMUNITY_Community 3|Community 3]]
+- [[_COMMUNITY_Community 4|Community 4]]
+- [[_COMMUNITY_Community 5|Community 5]]
+- [[_COMMUNITY_Community 6|Community 6]]
+- [[_COMMUNITY_Community 7|Community 7]]
+- [[_COMMUNITY_Community 8|Community 8]]
+- [[_COMMUNITY_Community 9|Community 9]]
+- [[_COMMUNITY_Community 10|Community 10]]
+- [[_COMMUNITY_Community 11|Community 11]]
+- [[_COMMUNITY_Community 12|Community 12]]
+- [[_COMMUNITY_Community 13|Community 13]]
+- [[_COMMUNITY_Community 14|Community 14]]
+- [[_COMMUNITY_Community 15|Community 15]]
+- [[_COMMUNITY_Community 16|Community 16]]
+- [[_COMMUNITY_Community 17|Community 17]]
+- [[_COMMUNITY_Community 18|Community 18]]
+- [[_COMMUNITY_Community 19|Community 19]]
+- [[_COMMUNITY_Community 20|Community 20]]
+- [[_COMMUNITY_Community 21|Community 21]]
+- [[_COMMUNITY_Community 22|Community 22]]
+- [[_COMMUNITY_Community 23|Community 23]]
+- [[_COMMUNITY_Community 24|Community 24]]
+- [[_COMMUNITY_Community 25|Community 25]]
+- [[_COMMUNITY_Community 26|Community 26]]
+- [[_COMMUNITY_Community 27|Community 27]]
+- [[_COMMUNITY_Community 28|Community 28]]
+- [[_COMMUNITY_Community 29|Community 29]]
+- [[_COMMUNITY_Community 30|Community 30]]
+- [[_COMMUNITY_Community 31|Community 31]]
+- [[_COMMUNITY_Community 32|Community 32]]
+- [[_COMMUNITY_Community 33|Community 33]]
+- [[_COMMUNITY_Community 34|Community 34]]
+- [[_COMMUNITY_Community 35|Community 35]]
+- [[_COMMUNITY_Community 36|Community 36]]
+- [[_COMMUNITY_Community 37|Community 37]]
+- [[_COMMUNITY_Community 38|Community 38]]
+- [[_COMMUNITY_Community 39|Community 39]]
+- [[_COMMUNITY_Community 40|Community 40]]
+- [[_COMMUNITY_Community 41|Community 41]]
+- [[_COMMUNITY_Community 42|Community 42]]
+- [[_COMMUNITY_Community 43|Community 43]]
+- [[_COMMUNITY_Community 44|Community 44]]
+- [[_COMMUNITY_Community 45|Community 45]]
+- [[_COMMUNITY_Community 46|Community 46]]
+- [[_COMMUNITY_Community 47|Community 47]]
+- [[_COMMUNITY_Community 48|Community 48]]
+- [[_COMMUNITY_Community 49|Community 49]]
+- [[_COMMUNITY_Community 50|Community 50]]
+- [[_COMMUNITY_Community 51|Community 51]]
+- [[_COMMUNITY_Community 52|Community 52]]
+- [[_COMMUNITY_Community 53|Community 53]]
+- [[_COMMUNITY_Community 54|Community 54]]
+- [[_COMMUNITY_Community 55|Community 55]]
+- [[_COMMUNITY_Community 56|Community 56]]
+- [[_COMMUNITY_Community 57|Community 57]]
+- [[_COMMUNITY_Community 58|Community 58]]
+- [[_COMMUNITY_Community 59|Community 59]]
+- [[_COMMUNITY_Community 60|Community 60]]
+- [[_COMMUNITY_Community 61|Community 61]]
 - [[_COMMUNITY_Community 62|Community 62]]
-- [[_COMMUNITY_Badge|Badge]]
-- [[_COMMUNITY_Statusbadge|Statusbadge]]
+- [[_COMMUNITY_Community 63|Community 63]]
+- [[_COMMUNITY_Community 64|Community 64]]
 - [[_COMMUNITY_Community 65|Community 65]]
+- [[_COMMUNITY_Community 66|Community 66]]
+- [[_COMMUNITY_Community 67|Community 67]]
+- [[_COMMUNITY_Community 68|Community 68]]
+- [[_COMMUNITY_Community 69|Community 69]]
+- [[_COMMUNITY_Community 70|Community 70]]
+- [[_COMMUNITY_Community 71|Community 71]]
+- [[_COMMUNITY_Community 72|Community 72]]
+- [[_COMMUNITY_Community 73|Community 73]]
+- [[_COMMUNITY_Community 74|Community 74]]
+- [[_COMMUNITY_Community 75|Community 75]]
+- [[_COMMUNITY_Community 76|Community 76]]
+- [[_COMMUNITY_Community 77|Community 77]]
+- [[_COMMUNITY_Community 78|Community 78]]
+- [[_COMMUNITY_Community 79|Community 79]]
+- [[_COMMUNITY_Community 80|Community 80]]
+- [[_COMMUNITY_Community 81|Community 81]]
+- [[_COMMUNITY_Community 82|Community 82]]
+- [[_COMMUNITY_Community 83|Community 83]]
+- [[_COMMUNITY_Community 84|Community 84]]
+- [[_COMMUNITY_Community 85|Community 85]]
+- [[_COMMUNITY_Community 86|Community 86]]
+- [[_COMMUNITY_Community 87|Community 87]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `POST()` - 40 edges
-2. `GET()` - 33 edges
-3. `Batch Detail Dashboard Page` - 10 edges
-4. `DELETE()` - 9 edges
-5. `handleCapstone2Submission()` - 7 edges
-6. `logAction()` - 7 edges
-7. `requireAdmin()` - 7 edges
-8. `Capstone Submission API` - 7 edges
-9. `PUT()` - 6 edges
-10. `getSession()` - 6 edges
+1. `GET()` - 15 edges
+2. `POST()` - 15 edges
+3. `parseCsvContent Function` - 5 edges
+4. `REVA RACE Logo Mark` - 5 edges
+5. `Duotone Orange-Gray Palette` - 5 edges
+6. `sendMessage()` - 4 edges
+7. `fetchBatch()` - 4 edges
+8. `fetchCoupons()` - 4 edges
+9. `parseTags()` - 4 edges
+10. `handleCapstone2Submission()` - 4 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `POST()` --calls--> `parseDate()`  [INFERRED]
-  src/app/api/import/csv/route.ts → src/lib/csv-parser.ts
-- `Legacy Activity Redirect` --legacy_nav_consolidation--> `Batch Detail Dashboard Page`  [AMBIGUOUS]
-  src/app/dashboard/activity/page.tsx → src/app/dashboard/batches/[id]/page.tsx
-- `middleware()` --calls--> `getSession()`  [INFERRED]
-  src/middleware.ts → src/lib/auth.ts
-- `GET()` --calls--> `isExpired()`  [INFERRED]
-  src/app/api/batches/[id]/route.ts → src/lib/utils.ts
-- `getRateLimitInfo()` --calls--> `GET()`  [INFERRED]
-  src/lib/rate-limit.ts → src/app/api/batches/[id]/route.ts
+- `POST()` --calls--> `parseCsvLike()`  [EXTRACTED]
+  src/app/api/batches/route.ts → /Users/junioralive/race-caps/src/app/api/capstone1/submission/route.ts
+- `POST()` --calls--> `GET()`  [EXTRACTED]
+  src/app/api/batches/route.ts → /Users/junioralive/race-caps/src/app/api/batches/[id]/route.ts
+- `POST()` --calls--> `handleCapstone2Submission()`  [EXTRACTED]
+  src/app/api/batches/route.ts → /Users/junioralive/race-caps/src/app/api/capstone1/submission/route.ts
+- `POST()` --calls--> `saveFile()`  [EXTRACTED]
+  src/app/api/batches/route.ts → /Users/junioralive/race-caps/src/app/api/capstone1/submission/route.ts
+- `PUT()` --calls--> `parseTags()`  [EXTRACTED]
+  /Users/junioralive/race-caps/src/app/api/batches/[id]/route.ts → src/app/api/admin/explore/projects/[id]/route.ts
 
 ## Hyperedges (group relationships)
 - **Logo Composition System** — logo_icon_primary_mark, logo_icon_top_star_outline, logo_icon_bottom_star_outline, logo_icon_wordmark_reva, logo_icon_wordmark_race [EXTRACTED 1.00]
@@ -119,356 +142,496 @@
 
 ## Communities
 
-### Community 0 - "Rate Limit"
-Cohesion: 0.04
-Nodes (46): logAction(), sanitizeMetadata(), clearSessionCookie(), createSessionToken(), generateCsrfToken(), getCsrfToken(), getSession(), requireAdmin() (+38 more)
-
-### Community 1 - "Capstone1 Fetchraceprojects"
-Cohesion: 0.07
-Nodes (14): /api/admin/capstone1/submissions, Capstone stage gatekeeping, fetchSubmission(), submitCap1(), submitCap2(), /api/explore/projects, External streaming LLM endpoint, Hardcoded credentials/secrets (+6 more)
-
-### Community 2 - "Explore Caps"
+### Community 0 - "Community 0"
 Cohesion: 0.1
-Nodes (39): Audit Logging, Session/Auth Guard, Student-to-Batch Assignment, Capstone Phase State Machine, CSRF Token, Role-based Dashboard Routing, Explore Domain Validation, Legacy STAFF->STUDENT Role Mapping (+31 more)
+Nodes (9): buildPipeline(), DELETE(), GET(), handleCapstone2Submission(), parseCsvLike(), parseTags(), POST(), PUT() (+1 more)
 
-### Community 3 - "Fetchbatch Fetchcoupons"
-Cohesion: 0.14
-Nodes (8): fetchBatch(), fetchCoupons(), fetchStudent(), handleBulkAction(), handleCouponAction(), handleDelete(), handleDistribute(), handleSendCouponEmail()
+### Community 1 - "Community 1"
+Cohesion: 0.29
+Nodes (5): fetchBatch(), fetchCoupons(), handleBulkAction(), handleCouponAction(), handleDistribute()
 
-### Community 4 - "Statscard Browser"
-Cohesion: 0.1
-Nodes (4): Browser runtime APIs, CSV export pipeline, Primary orange design tokens, isExpired()
-
-### Community 5 - "Coupon Csv"
-Cohesion: 0.11
-Nodes (21): Batches API namespace, CAPS Batches API namespace, Coupon Action API, Coupon Bulk Action API, Coupon Email API, Coupons Listing API, Dashboard Stats API, Coupon CSV Export API (+13 more)
-
-### Community 6 - "Explore Unlock"
-Cohesion: 0.15
-Nodes (14): Admin Explore Projects API, Auth Me API, Capstone Submission API, Explore Projects API, CAPSTONE 2 unlock requires CAPSTONE 1 approval, Capstone Progression Pipeline, Fallback to in-code default curated projects, Publication unlock requires CAPSTONE 2 approval (+6 more)
-
-### Community 7 - "Proposal Capstone2"
+### Community 2 - "Community 2"
 Cohesion: 0.18
-Nodes (14): Whether proposal approval alone unlocks capstone2 or requires extra admin action, Exact server trigger for publication unlock, Admin Capstone1 Submissions, Admin Submission Detail, Admin Proposal Decision, Admin Milestone Toggle, Admin Workflow Update, ReviewsPage (+6 more)
+Nodes (6): Capstone stage gatekeeping, External streaming LLM endpoint, Hardcoded credentials/secrets, RATE_LIMIT_MAX_ATTEMPTS, In-memory rate limit store, RATE_LIMIT_WINDOW_MINUTES
 
-### Community 8 - "Button Couponcode"
+### Community 3 - "Community 3"
 Cohesion: 0.22
 Nodes (10): Button Component, CouponCode Component, DistributeCouponModal Component, getSmtpConfig Function, sendCouponEmail Function, ConfirmModal Component, Modal Component, ToastContainer Component (+2 more)
 
-### Community 9 - "Buildlevelitems Decide"
-Cohesion: 0.53
-Nodes (6): decide(), decideCapstone2(), fetchDetail(), fetchRows(), saveWorkflow(), toggleAdminMilestone()
+### Community 4 - "Community 4"
+Cohesion: 0.31
+Nodes (4): handleComposerKeyDown(), handleSend(), resizeComposer(), sendMessage()
 
-### Community 10 - "Getauditlogs Getentityauditlogs"
+### Community 5 - "Community 5"
+Cohesion: 0.28
+Nodes (3): fetchSubmission(), submitCap1(), submitCap2()
+
+### Community 6 - "Community 6"
 Cohesion: 0.25
 Nodes (9): getAuditLogs Function, getEntityAuditLogs Function, logAction Function, sanitizeMetadata Function, Prisma Singleton Client, Coupon Encryption Tradeoffs Rationale, decryptCoupon Function, encryptCoupon Function (+1 more)
 
-### Community 11 - "Star Outline"
+### Community 7 - "Community 7"
 Cohesion: 0.46
 Nodes (8): Bottom Star Outline (Gray), Duotone Orange-Gray Palette, High-Contrast Readability Intent, REVA RACE Logo Mark, Racing Brand Identity, Top Star Outline (Orange), Wordmark 'RACE', Wordmark 'REVA'
 
-### Community 12 - "Handlecomposerkeydown Handlefileselect"
-Cohesion: 0.43
-Nodes (4): handleComposerKeyDown(), handleSend(), resizeComposer(), sendMessage()
+### Community 8 - "Community 8"
+Cohesion: 0.47
+Nodes (3): decideCap1(), fetchDetail(), saveWorkflow()
 
-### Community 13 - "Decryptcoupon Encryptcoupon"
-Cohesion: 0.38
-Nodes (3): decryptCoupon(), encryptCoupon(), getKey()
+### Community 9 - "Community 9"
+Cohesion: 0.47
+Nodes (3): fetchSubmission(), submitCap1(), submitCap2()
 
-### Community 14 - "Cardcontent Cardfooter"
-Cohesion: 0.33
-Nodes (0): 
-
-### Community 15 - "Formatimportresult Parsecsvcontent"
-Cohesion: 0.4
-Nodes (3): parseCsvContent(), parseDate(), validateHeaders()
-
-### Community 16 - "Createsessiontoken Getsession"
-Cohesion: 0.33
-Nodes (6): createSessionToken Function, getSession Function, requireAdmin Function, requireAuth Function, setSessionCookie Function, verifySessionToken Function
-
-### Community 17 - "Formatimportresult Parsecsvcontent"
+### Community 10 - "Community 10"
 Cohesion: 0.4
 Nodes (6): formatImportResult Function, parseCsvContent Function, parseDate Function, parseFeeValue Function, CSV Required Columns Schema, validateHeaders Function
 
-### Community 18 - "Changepassword Createuser"
-Cohesion: 0.6
-Nodes (3): createUser(), deleteUser(), loadUsers()
+### Community 11 - "Community 11"
+Cohesion: 0.33
+Nodes (6): createSessionToken Function, getSession Function, requireAdmin Function, requireAuth Function, setSessionCookie Function, verifySessionToken Function
 
-### Community 19 - "Management Password"
-Cohesion: 0.4
-Nodes (5): User Management, Password Change, User Deletion, SettingsPage, Only admins can manage users
-
-### Community 20 - "Coupon Actions"
-Cohesion: 0.4
-Nodes (5): Coupon Actions, Coupon Email, Student Detail, StudentDetailPage, Coupon Status FSM
-
-### Community 21 - "Rootlayout Next"
+### Community 12 - "Community 12"
 Cohesion: 0.5
-Nodes (1): Toast notification system
+Nodes (0): 
 
-### Community 22 - "Generatecsrftoken Getcsrftoken"
+### Community 13 - "Community 13"
 Cohesion: 0.5
-Nodes (4): generateCsrfToken Function, getCsrfToken Function, setCsrfCookie Function, verifyCsrfToken Function
+Nodes (0): 
 
-### Community 23 - "Detectassetkind Rules"
+### Community 14 - "Community 14"
 Cohesion: 0.5
 Nodes (4): detectAssetKind Function, Capstone File Rules, parseCapstoneAssets Function, validateAssetFile Function
 
-### Community 24 - "Login Endpoint"
+### Community 15 - "Community 15"
+Cohesion: 0.67
+Nodes (2): Browser runtime APIs, CSV export pipeline
+
+### Community 16 - "Community 16"
 Cohesion: 0.5
-Nodes (4): Login Endpoint, Logout Endpoint, LoginPage, ALREADY_AUTHENTICATED requires logout before re-login
+Nodes (4): generateCsrfToken Function, getCsrfToken Function, setCsrfCookie Function, verifyCsrfToken Function
 
-### Community 25 - "Legacypageredirect"
+### Community 17 - "Community 17"
 Cohesion: 0.67
-Nodes (1): LegacyPageRedirect()
+Nodes (1): Primary orange design tokens
 
-### Community 26 - "Assignbatch Fetchdata"
+### Community 18 - "Community 18"
 Cohesion: 0.67
-Nodes (0): 
+Nodes (2): src/app/layout.tsx, Toast notification system
 
-### Community 27 - "Fetchbatches Handlecreate"
+### Community 19 - "Community 19"
+Cohesion: 0.67
+Nodes (3): User Management, SettingsPage, Only admins can manage users
+
+### Community 20 - "Community 20"
 Cohesion: 1.0
 Nodes (2): fetchBatches(), handleCreate()
 
-### Community 28 - "Handlelogoutcurrentsession Handlesubmit"
-Cohesion: 0.67
-Nodes (0): 
-
-### Community 29 - "Toast Listener"
-Cohesion: 0.67
-Nodes (0): 
-
-### Community 30 - "Datatable Pagination"
+### Community 21 - "Community 21"
 Cohesion: 0.67
 Nodes (3): DataTable Component, Pagination Component, Tabs Component
 
-### Community 31 - "Default Milestones"
+### Community 22 - "Community 22"
+Cohesion: 0.67
+Nodes (0): 
+
+### Community 23 - "Community 23"
 Cohesion: 0.67
 Nodes (3): Default Capstone 1 Milestones, parseMilestones Function, areMilestonesComplete Function
 
-### Community 32 - "Race Curated"
+### Community 24 - "Community 24"
 Cohesion: 1.0
 Nodes (3): Curated RACE Projects Catalog, RACE Domains List, getCuratedProjectByTitle Function
 
-### Community 33 - "Delete Deletion"
-Cohesion: 0.67
-Nodes (3): User Delete API, User Admin API, User deletion guardrails
-
-### Community 34 - "Query Assignment"
-Cohesion: 0.67
-Nodes (3): Capstone Students Query, Student Batch Assignment, StudentsPage
-
-### Community 35 - "Seed Main"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 36 - "Riaredirectpage"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 37 - "Load"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 38 - "Capstone1Page"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 39 - "Publicationpage"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 40 - "Capstone2Page"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 41 - "Newbatchpage"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 42 - "Editbatchpage"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 43 - "Getpagenumbers Pagination"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 44 - "Tabs Handletabchange"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 45 - "Distributecouponmodal"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 46 - "Couponcode"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 47 - "Handleescape Modal"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 48 - "Document"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 49 - "App"
-Cohesion: 1.0
-Nodes (0): 
-
-### Community 50 - "Statscard"
-Cohesion: 1.0
-Nodes (2): Card Component, StatsCard Component
-
-### Community 51 - "Input Searchinput"
-Cohesion: 1.0
-Nodes (2): Input Component, SearchInput Component
-
-### Community 52 - "Cors Headers"
+### Community 25 - "Community 25"
 Cohesion: 1.0
 Nodes (1): CORS headers for /api/*
 
-### Community 53 - "Studentcapstonemanager Publicationpage"
-Cohesion: 1.0
-Nodes (2): StudentCapstoneManager, PublicationPage
-
-### Community 54 - "Riaredirectpage Ria"
-Cohesion: 1.0
-Nodes (2): RiaRedirectPage, Dashboard RIA Route
-
-### Community 55 - "Index"
+### Community 26 - "Community 26"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 56 - "Statscard"
+### Community 27 - "Community 27"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 57 - "Datatable"
+### Community 28 - "Community 28"
+Cohesion: 1.0
+Nodes (2): Session token auth check, src/app/page.tsx
+
+### Community 29 - "Community 29"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 58 - "Badge"
+### Community 30 - "Community 30"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 59 - "Button"
+### Community 31 - "Community 31"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 60 - "Input"
+### Community 32 - "Community 32"
 Cohesion: 1.0
 Nodes (0): 
 
-### Community 61 - "Searchinput"
+### Community 33 - "Community 33"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 34 - "Community 34"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 35 - "Community 35"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 36 - "Community 36"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 37 - "Community 37"
+Cohesion: 1.0
+Nodes (2): User Delete API, User Admin API
+
+### Community 38 - "Community 38"
+Cohesion: 1.0
+Nodes (2): LoginPage, ALREADY_AUTHENTICATED requires logout before re-login
+
+### Community 39 - "Community 39"
+Cohesion: 1.0
+Nodes (2): Card Component, StatsCard Component
+
+### Community 40 - "Community 40"
+Cohesion: 1.0
+Nodes (2): Input Component, SearchInput Component
+
+### Community 41 - "Community 41"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 42 - "Community 42"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 43 - "Community 43"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 44 - "Community 44"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 45 - "Community 45"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 46 - "Community 46"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 47 - "Community 47"
+Cohesion: 1.0
+Nodes (1): Coupon Status FSM
+
+### Community 48 - "Community 48"
+Cohesion: 1.0
+Nodes (1): RiaRedirectPage
+
+### Community 49 - "Community 49"
+Cohesion: 1.0
+Nodes (1): Dashboard RIA Route
+
+### Community 50 - "Community 50"
+Cohesion: 1.0
+Nodes (1): Password Change
+
+### Community 51 - "Community 51"
+Cohesion: 1.0
+Nodes (1): User Deletion
+
+### Community 52 - "Community 52"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 53 - "Community 53"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 54 - "Community 54"
+Cohesion: 1.0
+Nodes (1): Legacy Activity Redirect
+
+### Community 55 - "Community 55"
+Cohesion: 1.0
+Nodes (1): Explore Dashboard Page
+
+### Community 56 - "Community 56"
+Cohesion: 1.0
+Nodes (1): Admin Explore Projects API
+
+### Community 57 - "Community 57"
+Cohesion: 1.0
+Nodes (1): Auth Me API
+
+### Community 58 - "Community 58"
+Cohesion: 1.0
+Nodes (1): RIA Assistant Route
+
+### Community 59 - "Community 59"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 60 - "Community 60"
+Cohesion: 1.0
+Nodes (1): Legacy Coupons Redirect
+
+### Community 61 - "Community 61"
 Cohesion: 1.0
 Nodes (0): 
 
 ### Community 62 - "Community 62"
 Cohesion: 1.0
-Nodes (0): 
+Nodes (1): Explore Projects API
 
-### Community 63 - "Badge"
+### Community 63 - "Community 63"
 Cohesion: 1.0
-Nodes (1): Badge Component
+Nodes (1): Fallback to in-code default curated projects
 
-### Community 64 - "Statusbadge"
+### Community 64 - "Community 64"
 Cohesion: 1.0
-Nodes (1): StatusBadge Component
+Nodes (1): Dashboard Stats API
 
 ### Community 65 - "Community 65"
 Cohesion: 1.0
+Nodes (1): Runtime coupon expiry reconciliation
+
+### Community 66 - "Community 66"
+Cohesion: 1.0
+Nodes (1): Students Listing API
+
+### Community 67 - "Community 67"
+Cohesion: 1.0
 Nodes (1): Student Detail API
+
+### Community 68 - "Community 68"
+Cohesion: 1.0
+Nodes (1): Coupons Listing API
+
+### Community 69 - "Community 69"
+Cohesion: 1.0
+Nodes (1): Coupon Bulk Action API
+
+### Community 70 - "Community 70"
+Cohesion: 1.0
+Nodes (1): Coupon lifecycle state machine
+
+### Community 71 - "Community 71"
+Cohesion: 1.0
+Nodes (1): Coupon Action API
+
+### Community 72 - "Community 72"
+Cohesion: 1.0
+Nodes (1): Coupon Email API
+
+### Community 73 - "Community 73"
+Cohesion: 1.0
+Nodes (1): Coupon SMTP delivery workflow
+
+### Community 74 - "Community 74"
+Cohesion: 1.0
+Nodes (1): User deletion guardrails
+
+### Community 75 - "Community 75"
+Cohesion: 1.0
+Nodes (1): Coupon CSV Export API
+
+### Community 76 - "Community 76"
+Cohesion: 1.0
+Nodes (1): CSV Import API
+
+### Community 77 - "Community 77"
+Cohesion: 1.0
+Nodes (1): CSV import creates students or updates fee balances
+
+### Community 78 - "Community 78"
+Cohesion: 1.0
+Nodes (1): Coupon code encryption at persistence boundary
+
+### Community 79 - "Community 79"
+Cohesion: 1.0
+Nodes (1): Login Endpoint
+
+### Community 80 - "Community 80"
+Cohesion: 1.0
+Nodes (1): Logout Endpoint
+
+### Community 81 - "Community 81"
+Cohesion: 1.0
+Nodes (1): Badge Component
+
+### Community 82 - "Community 82"
+Cohesion: 1.0
+Nodes (1): StatusBadge Component
+
+### Community 83 - "Community 83"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 84 - "Community 84"
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 85 - "Community 85"
+Cohesion: 1.0
+Nodes (1): /api/capstone1/submission
+
+### Community 86 - "Community 86"
+Cohesion: 1.0
+Nodes (1): /api/admin/capstone1/submissions
+
+### Community 87 - "Community 87"
+Cohesion: 1.0
+Nodes (1): /api/explore/projects
 
 ## Ambiguous Edges - Review These
 - `test.py` → `README.md`  [AMBIGUOUS]
   README.md · relation: appears_unreferenced_by_documented_project_workflow
+- `Tabs Component` → `DataTable Component`  [AMBIGUOUS]
+  src/components/ui/Tabs.tsx · relation: conceptually_related_to
 - `Top Star Outline (Orange)` → `Racing Brand Identity`  [AMBIGUOUS]
   public/logo-icon.png · relation: conceptually_related_to
-- `DataTable Component` → `Tabs Component`  [AMBIGUOUS]
-  src/components/ui/Tabs.tsx · relation: conceptually_related_to
 - `README.md` → `PROJECT_STRUCTURE.md`  [AMBIGUOUS]
   PROJECT_STRUCTURE.md · relation: contains_legacy_coupon_domain_descriptions_not_fully_aligned_with_current_capstone_focus
-- `Request Middleware` → `Audit Logs API`  [AMBIGUOUS]
-   · relation: likely_supplies_x_user_headers_not_consumed_in_handler
-- `Admin Capstone Milestone Verification API` → `Student Capstone Milestones API`  [AMBIGUOUS]
-   · relation: may_cause_last_write_wins_conflict_on_concurrent_updates
-- `Batches Dashboard Page` → `Batches API namespace`  [AMBIGUOUS]
-  src/app/api/capstone1/submission/route.ts · relation: route_namespace_mismatch_possible
-- `Batch Detail Dashboard Page` → `Legacy Activity Redirect`  [AMBIGUOUS]
-  src/app/api/capstone1/submission/route.ts · relation: legacy_nav_consolidation
-- `Capstone Lifecycle` → `Exact server trigger for publication unlock`  [AMBIGUOUS]
-  src/app/dashboard/publication/page.tsx · relation: unknown_guard_in
-- `Capstone Lifecycle` → `Whether proposal approval alone unlocks capstone2 or requires extra admin action`  [AMBIGUOUS]
-  src/app/dashboard/publication/page.tsx · relation: unknown_transition_in
 
 ## Knowledge Gaps
-- **82 isolated node(s):** `Badge Component`, `StatusBadge Component`, `Card Component`, `Input Component`, `Pagination Component` (+77 more)
+- **78 isolated node(s):** `CORS headers for /api/*`, `External streaming LLM endpoint`, `Hardcoded credentials/secrets`, `Primary orange design tokens`, `Coupon Status FSM` (+73 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **Thin community `Seed Main`** (2 nodes): `seed.ts`, `main()`
+- **Thin community `Community 25`** (2 nodes): `CORS headers for /api/*`, `next.config.js`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Riaredirectpage`** (2 nodes): `RiaRedirectPage()`, `page.tsx`
+- **Thin community `Community 26`** (2 nodes): `seed.ts`, `main()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Load`** (2 nodes): `load()`, `page.tsx`
+- **Thin community `Community 27`** (2 nodes): `middleware()`, `middleware.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Capstone1Page`** (2 nodes): `Capstone1Page()`, `page.tsx`
+- **Thin community `Community 28`** (2 nodes): `Session token auth check`, `src/app/page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Publicationpage`** (2 nodes): `PublicationPage()`, `page.tsx`
+- **Thin community `Community 29`** (2 nodes): `DashboardLayout()`, `layout.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Capstone2Page`** (2 nodes): `Capstone2Page()`, `page.tsx`
+- **Thin community `Community 30`** (2 nodes): `load()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Newbatchpage`** (2 nodes): `NewBatchPage()`, `page.tsx`
+- **Thin community `Community 31`** (2 nodes): `FaqPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Editbatchpage`** (2 nodes): `EditBatchPage()`, `page.tsx`
+- **Thin community `Community 32`** (2 nodes): `StatusCell()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Getpagenumbers Pagination`** (2 nodes): `getPageNumbers()`, `Pagination.tsx`
+- **Thin community `Community 33`** (2 nodes): `StudentsPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Tabs Handletabchange`** (2 nodes): `Tabs.tsx`, `handleTabChange()`
+- **Thin community `Community 34`** (2 nodes): `NewBatchPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Distributecouponmodal`** (2 nodes): `DistributeCouponModal()`, `DistributeCouponModal.tsx`
+- **Thin community `Community 35`** (2 nodes): `EditBatchPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Couponcode`** (2 nodes): `CouponCode()`, `CouponCode.tsx`
+- **Thin community `Community 36`** (2 nodes): `PATCH()`, `route.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Handleescape Modal`** (2 nodes): `handleEscape()`, `Modal.tsx`
+- **Thin community `Community 37`** (2 nodes): `User Delete API`, `User Admin API`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Document`** (2 nodes): `Document()`, `_document.tsx`
+- **Thin community `Community 38`** (2 nodes): `LoginPage`, `ALREADY_AUTHENTICATED requires logout before re-login`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `App`** (2 nodes): `App()`, `_app.tsx`
+- **Thin community `Community 39`** (2 nodes): `Card Component`, `StatsCard Component`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Statscard`** (2 nodes): `Card Component`, `StatsCard Component`
+- **Thin community `Community 40`** (2 nodes): `Input Component`, `SearchInput Component`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Input Searchinput`** (2 nodes): `Input Component`, `SearchInput Component`
+- **Thin community `Community 41`** (2 nodes): `load()`, `AdminDashboardPage.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Cors Headers`** (2 nodes): `CORS headers for /api/*`, `next.config.js`
+- **Thin community `Community 42`** (2 nodes): `fetchData()`, `StudentPublicationManager.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Studentcapstonemanager Publicationpage`** (2 nodes): `StudentCapstoneManager`, `PublicationPage`
+- **Thin community `Community 43`** (2 nodes): `StatsCard()`, `StatsCard.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Riaredirectpage Ria`** (2 nodes): `RiaRedirectPage`, `Dashboard RIA Route`
+- **Thin community `Community 44`** (2 nodes): `ProgressCard()`, `ProgressCard.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Index`** (1 nodes): `index.ts`
+- **Thin community `Community 45`** (2 nodes): `Document()`, `_document.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Statscard`** (1 nodes): `StatsCard.tsx`
+- **Thin community `Community 46`** (2 nodes): `App()`, `_app.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Datatable`** (1 nodes): `DataTable.tsx`
+- **Thin community `Community 47`** (1 nodes): `Coupon Status FSM`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Badge`** (1 nodes): `Badge.tsx`
+- **Thin community `Community 48`** (1 nodes): `RiaRedirectPage`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Button`** (1 nodes): `Button.tsx`
+- **Thin community `Community 49`** (1 nodes): `Dashboard RIA Route`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Input`** (1 nodes): `Input.tsx`
+- **Thin community `Community 50`** (1 nodes): `Password Change`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Searchinput`** (1 nodes): `SearchInput.tsx`
+- **Thin community `Community 51`** (1 nodes): `User Deletion`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 62`** (1 nodes): `db.ts`
+- **Thin community `Community 52`** (1 nodes): `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Badge`** (1 nodes): `Badge Component`
+- **Thin community `Community 53`** (1 nodes): `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Statusbadge`** (1 nodes): `StatusBadge Component`
+- **Thin community `Community 54`** (1 nodes): `Legacy Activity Redirect`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 65`** (1 nodes): `Student Detail API`
+- **Thin community `Community 55`** (1 nodes): `Explore Dashboard Page`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 56`** (1 nodes): `Admin Explore Projects API`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 57`** (1 nodes): `Auth Me API`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 58`** (1 nodes): `RIA Assistant Route`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 59`** (1 nodes): `page.tsx`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 60`** (1 nodes): `Legacy Coupons Redirect`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 61`** (1 nodes): `page.tsx`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 62`** (1 nodes): `Explore Projects API`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 63`** (1 nodes): `Fallback to in-code default curated projects`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 64`** (1 nodes): `Dashboard Stats API`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 65`** (1 nodes): `Runtime coupon expiry reconciliation`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 66`** (1 nodes): `Students Listing API`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 67`** (1 nodes): `Student Detail API`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 68`** (1 nodes): `Coupons Listing API`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 69`** (1 nodes): `Coupon Bulk Action API`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 70`** (1 nodes): `Coupon lifecycle state machine`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 71`** (1 nodes): `Coupon Action API`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 72`** (1 nodes): `Coupon Email API`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 73`** (1 nodes): `Coupon SMTP delivery workflow`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 74`** (1 nodes): `User deletion guardrails`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 75`** (1 nodes): `Coupon CSV Export API`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 76`** (1 nodes): `CSV Import API`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 77`** (1 nodes): `CSV import creates students or updates fee balances`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 78`** (1 nodes): `Coupon code encryption at persistence boundary`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 79`** (1 nodes): `Login Endpoint`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 80`** (1 nodes): `Logout Endpoint`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 81`** (1 nodes): `Badge Component`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 82`** (1 nodes): `StatusBadge Component`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 83`** (1 nodes): `CalendarWidget.tsx`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 84`** (1 nodes): `TaskList.tsx`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 85`** (1 nodes): `/api/capstone1/submission`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 86`** (1 nodes): `/api/admin/capstone1/submissions`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 87`** (1 nodes): `/api/explore/projects`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 
 ## Suggested Questions
@@ -476,15 +639,13 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `test.py` and `README.md`?**
   _Edge tagged AMBIGUOUS (relation: appears_unreferenced_by_documented_project_workflow) - confidence is low._
-- **What is the exact relationship between `Top Star Outline (Orange)` and `Racing Brand Identity`?**
+- **What is the exact relationship between `Tabs Component` and `DataTable Component`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **What is the exact relationship between `DataTable Component` and `Tabs Component`?**
+- **What is the exact relationship between `Top Star Outline (Orange)` and `Racing Brand Identity`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
 - **What is the exact relationship between `README.md` and `PROJECT_STRUCTURE.md`?**
   _Edge tagged AMBIGUOUS (relation: contains_legacy_coupon_domain_descriptions_not_fully_aligned_with_current_capstone_focus) - confidence is low._
-- **What is the exact relationship between `Request Middleware` and `Audit Logs API`?**
-  _Edge tagged AMBIGUOUS (relation: likely_supplies_x_user_headers_not_consumed_in_handler) - confidence is low._
-- **What is the exact relationship between `Admin Capstone Milestone Verification API` and `Student Capstone Milestones API`?**
-  _Edge tagged AMBIGUOUS (relation: may_cause_last_write_wins_conflict_on_concurrent_updates) - confidence is low._
-- **What is the exact relationship between `Batches Dashboard Page` and `Batches API namespace`?**
-  _Edge tagged AMBIGUOUS (relation: route_namespace_mismatch_possible) - confidence is low._
+- **What connects `CORS headers for /api/*`, `External streaming LLM endpoint`, `Hardcoded credentials/secrets` to the rest of the system?**
+  _78 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Community 0` be split into smaller, more focused modules?**
+  _Cohesion score 0.1 - nodes in this community are weakly interconnected._

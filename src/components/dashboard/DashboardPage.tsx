@@ -9,6 +9,8 @@ import {
   Eye,
   Lock,
   UploadCloud,
+  Play,
+  ChevronRight,
 } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -36,6 +38,11 @@ type SubmissionPayload = {
   documentName: string | null
   reviewStatus: ReviewStatus
   reviewComments: Array<{ id: number; comment: string; createdAt: string; adminUsername: string }>
+  cap1Approved: boolean
+  cap1Completed: boolean
+  capstone1Status: 'NOT_STARTED' | 'SUBMITTED' | 'APPROVED'
+  capstone1GithubLink: string
+  capstone1LiveLink: string
   capstone2Status: 'NOT_STARTED' | 'SUBMITTED' | 'CHANGES_REQUESTED' | 'APPROVED'
   capstone2Comment: string
   capstone2GithubLink: string
@@ -96,24 +103,87 @@ export function StudentDashboardPage() {
 
   const cap1Progress = useMemo(() => {
     if (!submission) return 0
-    if (submission.reviewStatus === 'PENDING') return 20
-    if (submission.reviewStatus === 'CHANGES_REQUESTED') return 15
+    if (submission.cap1Completed) return 100
+    if (submission.reviewStatus === 'APPROVED') {
+      if (submission.capstone1Status === 'SUBMITTED' || submission.capstone1Status === 'APPROVED') return 80
+      return 60 // Proposal approved, waiting for report/final docs
+    }
+    if (submission.reviewStatus === 'PENDING') return 40
+    if (submission.reviewStatus === 'CHANGES_REQUESTED') return 25
     if (submission.reviewStatus === 'REJECTED') return 10
-    if (submission.reviewStatus === 'APPROVED') return 45
     return 0
   }, [submission])
 
-  const overallProgress = useMemo(() => {
-    if (!submission) return 0
-    if (publicationUnlocked) return 100
-    if (submission.capstone2Status === 'SUBMITTED') return 70
-    if (submission.capstone2Status === 'CHANGES_REQUESTED') return 60
-    if (submission.reviewStatus === 'APPROVED') return 45
-    if (submission.reviewStatus === 'PENDING') return 20
-    if (submission.reviewStatus === 'CHANGES_REQUESTED') return 15
-    if (submission.reviewStatus === 'REJECTED') return 10
+  const cap2Progress = useMemo(() => {
+    if (!cap2Unlocked) return 0
+    if (submission?.capstone2Status === 'APPROVED') return 100
+    if (submission?.capstone2Status === 'SUBMITTED') return 50
+    if (submission?.capstone2Status === 'CHANGES_REQUESTED') return 25
     return 0
+  }, [submission, cap2Unlocked])
+
+  const pubProgress = useMemo(() => {
+    if (!publicationUnlocked) return 0
+    const pub = submission?.pipeline?.publication
+    if (pub === 'PUBLISHED') return 100
+    if (pub === 'SUBMITTED') return 60
+    return 10
   }, [submission, publicationUnlocked])
+
+  // Which stage is the student currently in?
+  const activeStage = useMemo(() => {
+    if (!submission || !submission.cap1Completed) return 'CAP1'
+    if (!publicationUnlocked) return 'CAP2'
+    return 'PUB'
+  }, [submission, publicationUnlocked])
+
+  const activeProgress = useMemo(() => {
+    if (activeStage === 'CAP1') return cap1Progress
+    if (activeStage === 'CAP2') return cap2Progress
+    return pubProgress
+  }, [activeStage, cap1Progress, cap2Progress, pubProgress])
+
+  const activeStageBadge = useMemo(() => {
+    if (activeStage === 'CAP1') return 'CAPSTONE 1'
+    if (activeStage === 'CAP2') return 'CAPSTONE 2'
+    return 'PUBLICATION'
+  }, [activeStage])
+
+  const activeStatusLabel = useMemo(() => {
+    if (activeStage === 'CAP1') {
+      if (!submission) return 'DRAFT'
+      if (submission.reviewStatus === 'APPROVED') {
+        if (submission.capstone1Status === 'SUBMITTED') return 'REPORT SUBMITTED'
+        if (submission.capstone1Status === 'APPROVED') return 'REPORT APPROVED'
+        return 'REPORT PENDING'
+      }
+      return submission.reviewStatus.replace('_', ' ')
+    }
+    if (activeStage === 'CAP2') return String(submission?.capstone2Status || 'NOT STARTED').replace('_', ' ')
+    return String(submission?.pipeline?.publication || 'DRAFT')
+  }, [activeStage, submission])
+
+  const activeStatusTone = useMemo(() => {
+    if (activeStage === 'CAP1') {
+      if (!submission) return 'neutral' as const
+      if (submission.reviewStatus === 'PENDING') return 'pending' as const
+      if (submission.reviewStatus === 'REJECTED') return 'rejected' as const
+      if (submission.reviewStatus === 'CHANGES_REQUESTED') return 'changes' as const
+      if (submission.reviewStatus === 'APPROVED') {
+        if (submission.capstone1Status === 'SUBMITTED') return 'pending' as const
+        return 'approved' as const // Proposal approved, prompt for final docs
+      }
+      return 'neutral' as const
+    }
+    if (activeStage === 'CAP2') {
+      const s = submission?.capstone2Status
+      if (s === 'APPROVED') return 'approved' as const
+      if (s === 'SUBMITTED') return 'pending' as const
+      if (s === 'CHANGES_REQUESTED') return 'changes' as const
+      return 'neutral' as const
+    }
+    return 'neutral' as const
+  }, [activeStage, submission])
 
   const projectTitle = useMemo(() => {
     const name = submission?.title?.trim()
@@ -146,6 +216,7 @@ export function StudentDashboardPage() {
 
   const topActionLabel = useMemo(() => {
     if (!submission || canEditCap1) return 'Open CAPSTONE 1'
+    if (submission.reviewStatus === 'APPROVED' && !submission.cap1Completed) return 'Upload Final Docs'
     if (cap2Unlocked && submission.mentor?.name) return 'Open CAPSTONE 2'
     if (publicationUnlocked) return 'Open Publication'
     return 'Resume'
@@ -153,6 +224,10 @@ export function StudentDashboardPage() {
 
   const handleTopAction = () => {
     if (!submission || canEditCap1) {
+      router.push('/dashboard/capstone-1')
+      return
+    }
+    if (submission.reviewStatus === 'APPROVED' && !submission.cap1Completed) {
       router.push('/dashboard/capstone-1')
       return
     }
@@ -170,7 +245,7 @@ export function StudentDashboardPage() {
   const fetchSubmission = async () => {
     setSubmissionLoading(true)
     try {
-      const response = await fetch('/api/capstone1/submission')
+      const response = await fetch('/api/v1/me/capstones/1')
       const data = await response.json()
       if (response.ok && data?.success) {
         setSubmission(data.data)
@@ -184,7 +259,7 @@ export function StudentDashboardPage() {
 
   const fetchRaceProjects = async (domain: RaceDomain) => {
     try {
-      const response = await fetch(`/api/explore/projects?page=1&limit=50&domain=${encodeURIComponent(domain)}`)
+      const response = await fetch(`/api/v1/projects?page=1&limit=50&domain=${encodeURIComponent(domain)}`)
       const data = await response.json()
       if (response.ok && data?.success && Array.isArray(data.data)) {
         setRaceProjects(
@@ -347,26 +422,34 @@ export function StudentDashboardPage() {
       {
         id: 'cap1',
         title: 'CAPSTONE 1 Submission',
-        progress: submission ? cap1Progress : 0,
-        status: submission ? submission.reviewStatus.replace('_', ' ') : 'Not Started',
-        actionLabel: canEditCap1 ? (submission ? 'Resubmit' : 'Start') : 'View',
+        subtitle: 'Proposal, final docs & viva',
+        progress: cap1Progress,
+        status: submission 
+          ? (submission.cap1Completed ? 'COMPLETED' : submission.reviewStatus === 'APPROVED' ? (submission.capstone1Status === 'SUBMITTED' ? 'FINAL DOCS SUBMITTED' : 'PROPOSAL APPROVED') : submission.reviewStatus.replace('_', ' ')) 
+          : 'Not Started',
+        actionLabel: canEditCap1 ? (submission ? 'Resubmit' : 'Start') : submission?.reviewStatus === 'APPROVED' && !submission?.cap1Completed ? 'Upload Docs' : 'View',
+        locked: false,
       },
       {
         id: 'cap2',
         title: 'CAPSTONE 2 Report',
-        progress: !cap2Unlocked ? 0 : submission?.capstone2Status === 'APPROVED' ? 100 : submission?.capstone2Status === 'SUBMITTED' ? 70 : 35,
-        status: !cap2Unlocked ? 'Locked' : String(submission?.capstone2Status || 'NOT_STARTED').replace('_', ' '),
+        subtitle: 'Report + PPT submission',
+        progress: cap2Progress,
+        status: !cap2Unlocked ? 'Locked' : String(submission?.capstone2Status || 'NOT STARTED').replace('_', ' '),
         actionLabel: cap2Unlocked ? 'Open' : 'Locked',
+        locked: !cap2Unlocked,
       },
       {
         id: 'publication',
         title: 'Publication Track',
-        progress: publicationUnlocked ? 100 : 0,
-        status: publicationUnlocked ? 'Unlocked' : 'Locked',
+        subtitle: 'Paper preparation and submission',
+        progress: pubProgress,
+        status: !publicationUnlocked ? 'Locked' : String(submission?.pipeline?.publication || 'DRAFT'),
         actionLabel: publicationUnlocked ? 'Open' : 'Locked',
+        locked: !publicationUnlocked,
       },
     ],
-    [submission, canEditCap1, cap2Unlocked, publicationUnlocked, cap1Progress]
+    [submission, canEditCap1, cap2Unlocked, publicationUnlocked, cap1Progress, cap2Progress, pubProgress]
   )
 
   const handleOpenStage = (stageId: string) => {
@@ -451,7 +534,7 @@ export function StudentDashboardPage() {
         formData.set('document', cap1Document)
       }
 
-      const response = await fetch('/api/capstone1/submission', {
+      const response = await fetch('/api/v1/me/capstones/1', {
         method: 'POST',
         body: formData,
       })
@@ -500,7 +583,7 @@ export function StudentDashboardPage() {
         formData.append('capstone2Assets', file)
       }
 
-      const response = await fetch('/api/capstone1/submission', { method: 'POST', body: formData })
+      const response = await fetch('/api/v1/me/capstones/1', { method: 'POST', body: formData })
       const data = await response.json()
       if (!response.ok || !data?.success) {
         throw new Error(data?.error || 'Failed to submit CAPSTONE 2')
@@ -524,10 +607,10 @@ export function StudentDashboardPage() {
           <ProgressCard
             title={projectTitlePreview}
             subtitle={projectAbstractPreview}
-            progress={overallProgress}
+            progress={activeProgress}
             badges={[
-              { label: 'CAPSTONE 1', tone: 'neutral' },
-              { label: statusBadge, tone: statusBadgeTone },
+              { label: activeStageBadge, tone: 'neutral' },
+              { label: activeStatusLabel, tone: activeStatusTone },
             ]}
             actionLabel={topActionLabel}
             onAction={handleTopAction}
@@ -542,29 +625,35 @@ export function StudentDashboardPage() {
                 <>
                   <StatsCard
                     title="CAPSTONE 1"
-                    value={submission ? String(submission.reviewStatus).replace('_', ' ') : 'Not Started'}
-                    subtitle="Proposal review"
+                    value={
+                      submission 
+                        ? (submission.cap1Completed ? 'Completed' : submission.reviewStatus === 'APPROVED' ? (submission.capstone1Status === 'SUBMITTED' ? 'Under Review' : 'Final Docs') : String(submission.reviewStatus).replace('_', ' ')) 
+                        : 'Not Started'
+                    }
+                    subtitle={
+                      submission?.cap1Completed ? 'Viva & final docs approved' : submission?.reviewStatus === 'APPROVED' ? 'Awaiting final docs verification' : 'Proposal review'
+                    }
                     progress={cap1Progress}
                     tone="orange"
                   />
                   <StatsCard
                     title="CAPSTONE 2"
-                    value={cap2Unlocked ? String(submission?.capstone2Status || 'NOT_STARTED').replace('_', ' ') : 'Locked'}
+                    value={cap2Unlocked ? String(submission?.capstone2Status || 'NOT STARTED').replace('_', ' ') : 'Locked'}
                     subtitle={
                       !cap2Unlocked
-                        ? 'Awaiting'
+                        ? 'Complete CAPSTONE 1 first'
                         : !submission?.mentor?.name
-                          ? 'Waiting for mentor assignment'
+                          ? 'Waiting for mentor'
                           : 'Report + PPT submission'
                     }
-                    progress={!cap2Unlocked ? 0 : submission?.capstone2Status === 'APPROVED' ? 100 : submission?.capstone2Status === 'SUBMITTED' ? 70 : 30}
+                    progress={cap2Progress}
                     tone="rose"
                   />
                   <StatsCard
                     title="Publication"
-                    value={publicationUnlocked ? 'Unlocked' : 'Locked'}
-                    subtitle={publicationUnlocked ? 'Paper preparation track' : 'Awating'}
-                    progress={publicationUnlocked ? 100 : 0}
+                    value={publicationUnlocked ? String(submission?.pipeline?.publication || 'DRAFT') : 'Locked'}
+                    subtitle={publicationUnlocked ? 'Paper preparation track' : 'Complete CAPSTONE 2 first'}
+                    progress={pubProgress}
                     tone="emerald"
                   />
                 </>
@@ -614,11 +703,13 @@ export function StudentDashboardPage() {
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.3, delay: 0.04 * idx }}
-                      className="grid gap-3 px-4 py-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_72px] md:items-center"
+                      className={`grid gap-3 px-4 py-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_72px] md:items-center ${
+                        row.locked ? 'opacity-50' : ''
+                      }`}
                     >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{row.title}</p>
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Manage submission and review status</p>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{row.subtitle}</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800">
@@ -631,7 +722,11 @@ export function StudentDashboardPage() {
                         </div>
                         <p className="w-10 shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">{row.progress}%</p>
                       </div>
-                      <span className="inline-flex w-fit rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 text-[11px] font-semibold text-orange-700">
+                      <span className={`inline-flex w-fit rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                        row.locked
+                          ? 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
+                          : 'border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900/30 dark:bg-orange-900/10 dark:text-orange-300'
+                      }`}>
                         {row.status}
                       </span>
                       <button

@@ -12,7 +12,7 @@ export default function DashboardRootPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const response = await fetch('/api/auth/me')
+        const response = await fetch('/api/v1/auth/session')
         const data = await response.json()
         if (response.ok && data?.success && data?.data?.role) {
           setRole(data.data.role)

@@ -14,8 +14,8 @@ type BatchOption = {
 type StudentRow = {
   id: number
   username: string
-  created_at: string
-  batch_id: number | null
+  createdAt: string
+  batchId: number | null
   batch: { id: number; name: string } | null
 }
 
@@ -33,7 +33,7 @@ export default function StudentsPage() {
       const params = new URLSearchParams()
       if (search) params.set('search', search)
 
-      const response = await fetch(`/api/caps/students?${params.toString()}`)
+      const response = await fetch(`/api/v1/admin/students?${params.toString()}`)
       const data = await response.json()
 
       if (!response.ok || !data.success) {
@@ -58,10 +58,10 @@ export default function StudentsPage() {
     setUpdatingId(studentId)
     try {
       const batchId = batchIdRaw ? Number(batchIdRaw) : null
-      const response = await fetch('/api/caps/students/assign', {
-        method: 'POST',
+      const response = await fetch(`/api/v1/admin/students/${studentId}/batch`, {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ studentId, batchId }),
+        body: JSON.stringify({ batchId }),
       })
       const data = await response.json()
 
@@ -74,7 +74,7 @@ export default function StudentsPage() {
           student.id === studentId
             ? {
                 ...student,
-                batch_id: batchId,
+                batchId: batchId,
                 batch: batchId ? batches.find((batch) => batch.id === batchId) || null : null,
               }
             : student
@@ -123,7 +123,7 @@ export default function StudentsPage() {
               render: (row: StudentRow) => (
                 <select
                   className="w-full max-w-[220px] px-2 py-1 border border-gray-300 rounded-lg text-sm"
-                  value={row.batch_id ?? ''}
+                  value={row.batchId ?? ''}
                   onChange={(e) => assignBatch(row.id, e.target.value)}
                   disabled={updatingId === row.id}
                 >
@@ -137,10 +137,10 @@ export default function StudentsPage() {
               ),
             },
             {
-              key: 'created_at',
+              key: 'createdAt',
               header: 'Created',
               render: (row: StudentRow) => (
-                <span className="text-gray-500">{new Date(row.created_at).toLocaleDateString()}</span>
+                <span className="text-gray-500">{new Date(row.createdAt).toLocaleDateString()}</span>
               ),
             },
           ]}

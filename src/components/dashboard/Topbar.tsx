@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Bell, ChevronDown, LogOut, Mail, Menu, Search } from 'lucide-react'
+import { Bell, ChevronDown, LogOut, Mail, Menu, Search, User } from 'lucide-react'
 
 export type TopbarNotification = {
   id: string
@@ -360,7 +360,18 @@ export function Topbar({
               <ChevronDown className="h-4 w-4 text-slate-500" />
             </button>
             {profileOpen && (
-              <div className="absolute right-0 top-11 z-50 w-32 rounded-lg border border-slate-200 bg-white p-1 shadow-md dark:border-slate-700 dark:bg-slate-900">
+              <div className="absolute right-0 top-11 z-50 w-36 rounded-lg border border-slate-200 bg-white p-1 shadow-md dark:border-slate-700 dark:bg-slate-900">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileOpen(false)
+                    router.push('/dashboard/profile')
+                  }}
+                  className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-orange-50 hover:text-orange-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  <User className="h-3.5 w-3.5" />
+                  Profile
+                </button>
                 <button
                   type="button"
                   onClick={() => {

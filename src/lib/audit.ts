@@ -2,7 +2,7 @@ import prisma from './db'
 
 /**
  * Log an action to the audit log
- * Note: Never log sensitive data like coupon codes in plain text
+ * Note: Never log sensitive data (passwords, tokens, secrets) in plain text
  */
 export async function logAction(
   userId: number | null,
@@ -17,11 +17,11 @@ export async function logAction(
     
     await prisma.auditLog.create({
       data: {
-        user_id: userId,
+        userId: userId,
         action,
-        entity_type: entityType,
-        entity_id: entityId,
-        metadata_json: sanitizedMetadata ? JSON.stringify(sanitizedMetadata) : null,
+        entityType: entityType,
+        entityId: entityId,
+        metadataJson: sanitizedMetadata ? JSON.stringify(sanitizedMetadata) : null,
       }
     })
   } catch (error) {
@@ -34,7 +34,7 @@ export async function logAction(
  * Sanitize metadata to remove sensitive fields
  */
 function sanitizeMetadata(metadata: Record<string, unknown>): Record<string, unknown> {
-  const sensitiveFields = ['password', 'password_hash', 'coupon_code', 'coupon', 'token', 'secret']
+  const sensitiveFields = ['password', 'passwordHash', 'token', 'secret']
   const sanitized: Record<string, unknown> = {}
   
   for (const [key, value] of Object.entries(metadata)) {
@@ -69,7 +69,7 @@ export async function getAuditLogs(
       }
     },
     orderBy: {
-      created_at: 'desc'
+      createdAt: 'desc'
     },
     take: limit,
     skip: offset,
@@ -85,8 +85,8 @@ export async function getEntityAuditLogs(
 ) {
   return prisma.auditLog.findMany({
     where: {
-      entity_type: entityType,
-      entity_id: entityId,
+      entityType: entityType,
+      entityId: entityId,
     },
     include: {
       user: {
@@ -97,7 +97,7 @@ export async function getEntityAuditLogs(
       }
     },
     orderBy: {
-      created_at: 'desc'
+      createdAt: 'desc'
     },
   })
 }

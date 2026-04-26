@@ -144,7 +144,7 @@ export default function ExplorePage() {
   useEffect(() => {
     const loadPageData = async () => {
       try {
-        const meResponse = await fetch('/api/auth/me')
+        const meResponse = await fetch('/api/v1/auth/session')
         const meData = await meResponse.json()
         const role: UserRole | null =
           meResponse.ok && meData?.success && meData?.data?.role ? meData.data.role : null
@@ -152,7 +152,7 @@ export default function ExplorePage() {
         setCurrentUserRole(role)
 
         if (role === 'STUDENT') {
-          const submissionResponse = await fetch('/api/capstone1/submission')
+          const submissionResponse = await fetch('/api/v1/me/capstones/1')
           const submissionData = await submissionResponse.json()
 
           const payload = submissionData?.data
@@ -278,7 +278,7 @@ export default function ExplorePage() {
 
     setDeletingProjectId(project.id)
     try {
-      const response = await fetch(`/api/admin/explore/projects/${project.id}`, {
+      const response = await fetch(`/api/v1/admin/projects/${project.id}`, {
         method: 'DELETE',
       })
       const data = await response.json()

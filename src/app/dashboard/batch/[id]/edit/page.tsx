@@ -31,7 +31,7 @@ export default function EditBatchPage() {
 
   const fetchBatch = async () => {
     try {
-      const response = await fetch(`/api/batches/${batchIdentifier}`)
+      const response = await fetch(`/api/v1/admin/batches/${batchIdentifier}`)
       const data = await response.json()
 
       if (data.success) {
@@ -55,7 +55,7 @@ export default function EditBatchPage() {
     setIsSaving(true)
 
     try {
-      const response = await fetch(`/api/batches/${batchIdentifier}`, {
+      const response = await fetch(`/api/v1/admin/batches/${batchIdentifier}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
